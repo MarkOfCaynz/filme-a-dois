@@ -239,6 +239,7 @@ ol.steps{padding-left:20px;margin:14px 0}ol.steps li{margin:6px 0}
   <div class="welcome">
     <img src="logo.png" alt="Filme a2">
     <p>O jogo a dois para encontrarem o filme perfeito.</p>
+    <p class="err" id="welErr" hidden></p>
     <div class="acts-w">
       <button class="btn" id="goSetup">Começar</button>
       <button class="linkbtn" id="openHelp">Como funciona?</button>
@@ -352,7 +353,7 @@ ol.steps{padding-left:20px;margin:14px 0}ol.steps li{margin:6px 0}
   <div class="row"><button class="ghost" id="seenBack">Voltar</button></div>
 </section>
 
-<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 1.9</p>
+<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 2.0</p>
 </div>
 
 <!-- DETALHE DO FILME -->
@@ -601,6 +602,9 @@ $('ready').onclick=startTurn;
 
 /* ---------- jogar à distância ---------- */
 const NTFY='https://ntfy.sh/';
+const topic=r=>'fa2'+r;
+async function pollTopic(r){const res=await fetch(NTFY+topic(r)+'/json?poll=1&since=all');if(!res.ok)throw new Error('rede');const out={};for(const line of (await res.text()).split('\n')){if(!line.trim())continue;try{const m=JSON.parse(line);if(m.event==='message')Object.assign(out,JSON.parse(m.message))}catch(e){}}return out}
+const post=(r,o)=>fetch(NTFY+topic(r),{method:'POST',body:JSON.stringify(o)});
 let mode='local',room='';
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/')))));
@@ -614,22 +618,25 @@ function shareHTML(el,url,text){
   const mo=$(el).querySelector('[data-more]');if(mo)mo.onclick=()=>navigator.share({title:'Filme a2',text,url}).catch(()=>{});
 }
 function saveHost(){store.set('fad-host',{room,names,d:decks[0].map(f=>f.id),c1:chStr(decks[0],ch[0]),f:decks[0].map(f=>f.c||0).join(''),t:Date.now()})}
-$('sendLink').onclick=()=>{mode='host';room=Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,8);saveHost();openWait()};
+$('sendLink').onclick=()=>{mode='host';room=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');saveHost();openWait()};
 function openWait(){
   const h=store.get('fad-host');if(!h)return show('s-setup');
   room=h.room;names=h.names;
-  const url=BASE+'#j='+b64e({v:1,r:h.room,n:h.names,d:h.d,c:h.c1,f:h.f});
+  const j={v:1,n:h.names,d:h.d,c:h.c1,f:h.f};
   $('waitAv').innerHTML=avHTML(1);$('waitT').textContent='Envia o link a '+h.names[1];
   $('waitP').textContent=h.names[1]+' joga no seu telemóvel e o resultado aparece aqui sozinho, nos dois telemóveis.';
-  shareHTML('waitShare',url,'Ajuda-me a escolher o filme de hoje no Filme a2:');
+  $('waitShare').innerHTML='<p class="small" style="grid-column:1/-1">A preparar o link…</p>';
+  const ready=url=>shareHTML('waitShare',url,'Ajuda-me a escolher o filme de hoje no Filme a2:');
+  if(h.posted)ready(BASE+'#j'+h.room);
+  else post(h.room,{j}).then(r=>{if(!r.ok)throw 0;h.posted=1;store.set('fad-host',h);ready(BASE+'#j'+h.room)}).catch(()=>ready(BASE+'#j='+b64e({...j,r:h.room})));
   $('waitS').textContent='À espera de '+h.names[1]+'…';show('s-wait');listen(h);
 }
 let es=null;
 function gotResult(h,c2){if(es){es.close();es=null}try{localStorage.removeItem('fad-host')}catch(e){}buildRemote(h.d,h.f,h.c1,c2,h.names,'host-done')}
 async function listen(h){
   if(es)es.close();
-  try{const r=await fetch(NTFY+h.room+'/json?poll=1&since=all');const t=await r.text();for(const line of t.split('\n')){if(!line.trim())continue;const m=JSON.parse(line);if(m.event==='message'){const x=JSON.parse(m.message);if(x.c2)return gotResult(h,x.c2)}}}catch(e){}
-  try{es=new EventSource(NTFY+h.room+'/sse');es.onmessage=ev=>{try{const m=JSON.parse(ev.data);const x=JSON.parse(m.message);if(x.c2)gotResult(h,x.c2)}catch(e){}}}catch(e){}
+  try{const x=await pollTopic(h.room);if(x.c2)return gotResult(h,x.c2)}catch(e){}
+  try{es=new EventSource(NTFY+topic(h.room)+'/sse');es.onmessage=ev=>{try{const m=JSON.parse(ev.data);const x=JSON.parse(m.message);if(x.c2)gotResult(h,x.c2)}catch(e){}}}catch(e){}
 }
 $('waitLocal').onclick=()=>{if(es){es.close();es=null}try{localStorage.removeItem('fad-host')}catch(e){}mode='local';$('handAv').innerHTML=avHTML(1);startTurn()};
 $('waitCancel').onclick=()=>{if(es){es.close();es=null}try{localStorage.removeItem('fad-host')}catch(e){}mode='local';show('s-setup')};
@@ -657,8 +664,8 @@ async function startGuest(j){
 }
 function guestFinished(){
   const j=window._guest;if(!j)return;const c2=chStr(decks[0],ch[1]);
-  fetch(NTFY+j.r,{method:'POST',body:JSON.stringify({c2})}).catch(()=>{});
-  const url=BASE+'#r='+b64e({v:1,n:j.n,d:j.d,c:j.c,c2,f:j.f});
+  post(j.r,{c2}).catch(()=>{});
+  const url=BASE+'#r'+j.r;
   $('backT').textContent='Enviar o resultado a '+j.n[0];
   $('backP').textContent='Se '+j.n[0]+' tiver a app aberta, já vê o resultado. Se não, envia-lhe este link.';
   shareHTML('backShare',url,'Já escolhi! Vê o nosso resultado no Filme a2:');$('backBox').hidden=false;
@@ -779,8 +786,11 @@ $('seenList').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;del
 /* ---------- arranque ---------- */
 setTeam();drawChips();show('s-welcome');
 {const hs=location.hash;
+ const code=hs.slice(2);
+ const fail=t=>{show('s-welcome');$('welErr').textContent=t;$('welErr').hidden=false};
  if(hs.startsWith('#j=')){try{const j=b64d(hs.slice(3));history.replaceState(null,'',BASE);startGuest(j)}catch(e){}}
- else if(hs.startsWith('#r=')){try{const r=b64d(hs.slice(3));history.replaceState(null,'',BASE);try{localStorage.removeItem('fad-host')}catch(e){}buildRemote(r.d,r.f,r.c,r.c2,r.n,'host-done')}catch(e){}}
+ else if(/^#j[a-z0-9]{6,}$/.test(hs)){history.replaceState(null,'',BASE);pollTopic(code).then(x=>{if(!x.j)throw 0;startGuest({...x.j,r:code})}).catch(()=>fail('Este link expirou. Pede um novo.'))}
+ else if(/^#r[a-z0-9]{6,}$/.test(hs)){history.replaceState(null,'',BASE);pollTopic(code).then(x=>{if(!x.j||!x.c2)throw 0;try{localStorage.removeItem('fad-host')}catch(e){}buildRemote(x.j.d,x.j.f,x.j.c,x.c2,x.j.n,'host-done')}).catch(()=>fail('Este link expirou.'))}
  else if(store.get('fad-host'))openWait();}
 if(KEY)loadGenres().catch(()=>{});
 }
