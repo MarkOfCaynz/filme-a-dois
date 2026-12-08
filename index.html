@@ -258,9 +258,19 @@ body.game .foot{display:none}
 .notab{min-width:52px;min-height:40px;padding:0 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:15px;color:var(--cream)}
 .notab.empty{font-weight:500;font-size:13px;color:var(--soft)}
 .notab.hi{border-color:rgba(224,58,58,.7);background:rgba(224,58,58,.14)}
+.notes{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 8px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:13px;color:var(--soft)}
+.notes.empty{color:var(--soft);font-size:13px}
+.notes .pp{display:flex;align-items:center;gap:3px;font-weight:600;color:var(--cream)}
+.notes .pp i{font-style:normal;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#3a1a1a;font-size:10px;color:var(--soft)}
+.notes b{min-width:34px;padding:3px 6px;border-radius:8px;background:rgba(255,255,255,.08);color:var(--cream);font-size:15px;text-align:center}
+.notes b.hi{background:linear-gradient(180deg,#ef4b45,#b82424);color:#fff}
+.rwho{display:flex;align-items:center;gap:8px;margin:16px 0 -6px;font-weight:600}
+.rwho .mini-av{margin:0}
+.ravg{margin-top:14px;text-align:center;color:var(--soft)}.ravg b{font-family:"Playfair Display",serif;font-size:28px;color:var(--cream);margin-left:6px}
 .rmx{width:36px;height:36px;min-height:36px;padding:0;display:grid;place-items:center;border-radius:50%;color:#7d6a64}.rmx svg{width:16px;height:16px}
-.rgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px}
-.rgrid button{min-height:52px;border-radius:14px;background:var(--card);border:1px solid rgba(255,255,255,.1);font-family:"Playfair Display",serif;font-size:22px;font-weight:700}
+.rgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:14px}
+.rate .in,#rate .in{max-height:92vh;overflow:auto}
+.rgrid button{min-height:46px;border-radius:14px;background:var(--card);border:1px solid rgba(255,255,255,.1);font-family:"Playfair Display",serif;font-size:22px;font-weight:700}
 .rgrid button[aria-pressed=true]{background:linear-gradient(180deg,#ef4b45,#b82424);border-color:transparent;color:#fff}
 .rfav{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:12px}
 .rfav svg{width:20px;height:20px}
@@ -444,7 +454,7 @@ body.game .foot{display:none}
   <div class="row"><button class="ghost" id="seenBack">Voltar</button></div>
 </section>
 
-<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 2.9</p>
+<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 3.1</p>
 </div>
 
 <!-- DETALHE DO FILME -->
@@ -506,9 +516,20 @@ body.game .foot{display:none}
 <div class="help" id="rate" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="rT">
   <h3 id="rT">Que nota dão?</h3>
   <p class="small" id="rSub" style="margin:4px 0 0"></p>
-  <div class="rgrid" id="rGrid"></div>
-  <button class="ghost rfav" id="rFav"></button>
-  <div class="row"><button class="ghost" id="rClear">Tirar nota</button><button class="btn" id="rOk">Feito</button></div>
+  <div id="rStep1"><div class="rwho" id="rW1"></div><div class="rgrid" id="rGrid1"></div><button class="btn wide" id="rNext1" style="margin-top:16px;min-height:52px">Seguinte</button></div>
+  <div id="rStepC" hidden>
+    <p id="rCq" style="margin:16px 0 0;font-weight:600"></p>
+    <div class="mlist"><button id="rLocal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span id="rLocalT"></span></button><button id="rRemote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 8l5-5 5 5M5 14v6h14v-6"/></svg><span id="rRemoteT"></span></button></div>
+    <div class="shares" id="rShare" hidden></div>
+    <p class="small" id="rWait" hidden style="margin:12px 0 0;text-align:center"></p>
+  </div>
+  <div id="rStep2" hidden><div class="rwho" id="rW2"></div><div class="rgrid" id="rGrid2"></div><button class="btn wide" id="rNext2" style="margin-top:16px;min-height:52px">Ver nota final</button></div>
+  <div id="rStepF" hidden>
+    <div class="ravg" id="rAvg"></div>
+    <button class="ghost rfav" id="rFav"></button>
+    <div class="row"><button class="ghost" id="rEdit">Alterar notas</button><button class="btn" id="rOk">Feito</button></div>
+    <button class="linkbtn" id="rDel" style="margin-top:8px;color:#ff8a80">Tirar dos Nossos filmes</button>
+  </div>
 </div></div>
 
 <!-- COMO FUNCIONA -->
@@ -981,8 +1002,10 @@ $('openSeen').onclick=()=>{setTeam();back=document.querySelector('.screen.on')?.
 $('seenBack').onclick=()=>show(back);
 $('seenQ').oninput=renderSeen;
 const STAR='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>',STAR_O='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>';
-const SF={all:['Todos',()=>true],fav:['★ Favoritos',f=>f.fav],n7:['Nota 7 a 10',f=>f.n>=7],n4:['4 a 6',f=>f.n>=4&&f.n<7],n1:['1 a 3',f=>f.n>=1&&f.n<4],none:['Sem nota',f=>!f.n]};
-const SS={rec:['Recentes',(a,b)=>(b[1].at||0)-(a[1].at||0)],nota:['Melhor nota',(a,b)=>(b[1].n||0)-(a[1].n||0)||(b[1].fav?1:0)-(a[1].fav?1:0)],az:['A–Z',(a,b)=>a[1].t.localeCompare(b[1].t,'pt')]};
+const nota=f=>{const a=f.n1||0,b=f.n2||0;if(a&&b)return (a+b)/2;if(a||b)return a||b;return f.n||0};
+const fmtN=v=>v?(Number.isInteger(v)?String(v):v.toFixed(1)):'';
+const SF={all:['Todos',()=>true],fav:['★ Favoritos',f=>f.fav],n7:['Nota 7 a 10',f=>nota(f)>=7],n4:['4 a 6',f=>nota(f)>=4&&nota(f)<7],n1:['1 a 3',f=>nota(f)>=1&&nota(f)<4],none:['Sem nota',f=>!nota(f)]};
+const SS={rec:['Recentes',(a,b)=>(b[1].at||0)-(a[1].at||0)],nota:['Melhor nota',(a,b)=>nota(b[1])-nota(a[1])||(b[1].fav?1:0)-(a[1].fav?1:0)],az:['A–Z',(a,b)=>a[1].t.localeCompare(b[1].t,'pt')]};
 let sf='all',ss='rec';
 const topKey=()=>'fad-top5:'+team;
 function getTop(){const m=seenMap();const t=(store.get(topKey())||[]).slice(0,5);while(t.length<5)t.push(null);return t.map(id=>id&&m.has(String(id))?String(id):null)}
@@ -996,8 +1019,8 @@ function openSlot(i){slotI=i;const t=getTop(),m=seenMap(),id=t[i],f=id&&m.get(id
   $('slSub').textContent=f?f.t+(f.y?' ('+f.y+')':''):'Escolham um dos filmes que já viram.';
   $('slActs').innerHTML=f?`<button data-a="l" ${i===0?'disabled':''}>← Subir</button><button data-a="r" ${i===4?'disabled':''}>Descer →</button><button data-a="x" style="grid-column:1/-1;color:#ff8a80">Tirar do top 5</button>`:'';
   const used=new Set(t.filter(Boolean));
-  const list=[...m].filter(([k])=>!used.has(k)).sort((a,b)=>(b[1].fav?1:0)-(a[1].fav?1:0)||(b[1].n||0)-(a[1].n||0)||a[1].t.localeCompare(b[1].t,'pt'));
-  $('slPick').innerHTML=(f?'<p class="small" style="margin:4px 0 0">Trocar por:</p>':'')+(list.length?list.map(([k,x])=>`<button data-id="${esc(k)}">${x.p?`<img src="${IMG}w92${esc(x.p)}" alt="">`:'<span class="ph"></span>'}<b>${esc(x.t)}</b><em>${x.fav?'★ ':''}${x.n||''}</em></button>`).join(''):`<p class="small">${m.size?'Todos os vossos filmes já estão no top 5.':'Ainda não têm filmes em "Nossos filmes". No jogo, carreguem em "Já vimos" para os juntar.'}</p>`);
+  const list=[...m].filter(([k])=>!used.has(k)).sort((a,b)=>(b[1].fav?1:0)-(a[1].fav?1:0)||nota(b[1])-nota(a[1])||a[1].t.localeCompare(b[1].t,'pt'));
+  $('slPick').innerHTML=(f?'<p class="small" style="margin:4px 0 0">Trocar por:</p>':'')+(list.length?list.map(([k,x])=>`<button data-id="${esc(k)}">${x.p?`<img src="${IMG}w92${esc(x.p)}" alt="">`:'<span class="ph"></span>'}<b>${esc(x.t)}</b><em>${x.fav?'★ ':''}${fmtN(nota(x))}</em></button>`).join(''):`<p class="small">${m.size?'Todos os vossos filmes já estão no top 5.':'Ainda não têm filmes em "Nossos filmes". No jogo, carreguem em "Já vimos" para os juntar.'}</p>`);
   $('slot').hidden=false}
 $('slActs').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const t=getTop(),i=slotI;
   if(b.dataset.a==='x')t[i]=null;else{const j=b.dataset.a==='l'?i-1:i+1;[t[i],t[j]]=[t[j],t[i]]}
@@ -1012,19 +1035,58 @@ function renderSeen(){
   $('seenS').innerHTML=Object.entries(SS).map(([k,v])=>`<button class="chip" data-s="${k}" aria-pressed="${ss===k}">${v[0]}</button>`).join('');
   const q=$('seenQ').value.trim().toLowerCase(),all=[...seenMap()];
   const list=all.filter(([,f])=>(!q||f.t.toLowerCase().includes(q))&&SF[sf][1](f)).sort(SS[ss][1]);
-  const rated=all.filter(([,f])=>f.n);const avg=rated.length?(rated.reduce((s,[,f])=>s+f.n,0)/rated.length).toFixed(1):null;
+  const rated=all.filter(([,f])=>nota(f));const avg=rated.length?(rated.reduce((s,[,f])=>s+nota(f),0)/rated.length).toFixed(1):null;
   $('seenStats').textContent=all.length?`${all.length} ${all.length===1?'filme':'filmes'} · ${(k=>k+(k===1?' favorito':' favoritos'))(all.filter(([,f])=>f.fav).length)}`+(avg?` · nota média ${avg}`:''):'';
-  $('seenList').innerHTML=list.length?list.map(([id,f])=>`<li><a class="cov" href="https://www.themoviedb.org/movie/${encodeURIComponent(id)}?language=pt-PT" target="_blank" rel="noopener" aria-label="Abrir ${esc(f.t)} na TMDB">${thumb(f.p)}</a><div class="x"><strong>${esc(f.t)}</strong><span>${esc(f.y)}</span></div><div class="sv"><button class="favb" data-fav="${esc(id)}" aria-pressed="${!!f.fav}" aria-label="Favorito">${f.fav?STAR:STAR_O}</button><button class="notab ${f.n?(f.n>=7?'hi':''):'empty'}" data-rate="${esc(id)}" aria-label="Dar nota">${f.n?f.n:'Nota'}</button><button class="rmx" data-rm="${esc(id)}" aria-label="Tirar de Nossos filmes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></li>`).join(''):`<li><div class="x">${q?'Nenhum filme com esse nome.':all.length?'Nenhum filme com este filtro.':'Ainda não marcaram nenhum. No jogo, carreguem em "Já vimos" num filme para o pôr aqui.'}</div></li>`;
+  $('seenList').innerHTML=list.length?list.map(([id,f])=>`<li><a class="cov" href="https://www.themoviedb.org/movie/${encodeURIComponent(id)}?language=pt-PT" target="_blank" rel="noopener" aria-label="Abrir ${esc(f.t)} na TMDB">${thumb(f.p)}</a><div class="x"><strong>${esc(f.t)}</strong><span>${esc(f.y)}</span></div><div class="sv"><button class="favb" data-fav="${esc(id)}" aria-pressed="${!!f.fav}" aria-label="Favorito">${f.fav?STAR:STAR_O}</button><button class="notes ${nota(f)?'':'empty'}" data-rate="${esc(id)}" aria-label="Notas">${nota(f)?`<span class="pp"><i>${esc((names[0]||'1').charAt(0).toUpperCase())}</i>${f.n1||(f.n&&!f.n2?f.n:'–')}</span><span class="pp"><i>${esc((names[1]||'2').charAt(0).toUpperCase())}</i>${f.n2||(f.n&&!f.n1?f.n:'–')}</span><b class="${nota(f)>=7?'hi':''}">${fmtN(nota(f))}</b>`:(f.req?'À espera':'Dar nota')}</button></div></li>`).join(''):`<li><div class="x">${q?'Nenhum filme com esse nome.':all.length?'Nenhum filme com este filtro.':'Ainda não marcaram nenhum. No jogo, carreguem em "Já vimos" num filme para o pôr aqui.'}</div></li>`;
 }
 $('seenF').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;sf=b.dataset.f;renderSeen()};
 $('seenS').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;ss=b.dataset.s;renderSeen()};
-let rId=null,rN=0,rFav=false;
-function openRate(id){const f=seenMap().get(String(id));if(!f)return;rId=String(id);rN=f.n||0;rFav=!!f.fav;$('rSub').textContent=f.t+(f.y?' ('+f.y+')':'');drawRate();$('rate').hidden=false}
-function drawRate(){$('rGrid').innerHTML=[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-n="${n}" aria-pressed="${rN===n}">${n}</button>`).join('');$('rFav').innerHTML=(rFav?STAR:STAR_O)+(rFav?'Favorito':'Marcar como favorito');$('rFav').style.color=rFav?'var(--gold)':''}
-$('rGrid').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;rN=+b.dataset.n;drawRate()};
-$('rFav').onclick=()=>{rFav=!rFav;drawRate()};
-$('rClear').onclick=()=>{rN=0;drawRate()};
-$('rOk').onclick=()=>{patchSeen(rId,{n:rN||0,fav:rFav});$('rate').hidden=true;if($('s-seen').classList.contains('on'))renderSeen()};
+let rId=null,rN1=0,rN2=0,rFav=false,rMode='local',rReq=null;
+const rStep=k=>['rStep1','rStepC','rStep2','rStepF'].forEach(id=>$(id).hidden=id!==k);
+const gridH=v=>[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-n="${n}" aria-pressed="${v===n}">${n}</button>`).join('');
+function openRate(id){const f=seenMap().get(String(id));if(!f)return;rId=String(id);rMode='local';rReq=null;
+  rN1=f.n1||(f.n&&!f.n2?f.n:0);rN2=f.n2||0;rFav=!!f.fav;
+  $('rSub').textContent=f.t+(f.y?' ('+f.y+')':'');$('rW1').innerHTML=whoHTML(0)+'<span class="small" style="margin-left:6px">dá a sua nota</span>';$('rW2').innerHTML=whoHTML(1)+'<span class="small" style="margin-left:6px">dá a sua nota</span>';
+  $('rT').textContent='Que nota dão?';
+  if(rN1&&rN2)showFinal();else if(rN1&&f.req){showChoice();showShare(f.req)}else{$('rGrid1').innerHTML=gridH(rN1);rStep('rStep1')}
+  $('rate').hidden=false}
+function showChoice(){$('rCq').textContent='Como vai dar a nota '+names[1]+'?';$('rLocalT').textContent='Está ao meu lado: passar o telemóvel';$('rRemoteT').textContent='Está longe: enviar link';$('rShare').hidden=true;$('rWait').hidden=true;rStep('rStepC')}
+function showFinal(){const av=rN1&&rN2?(rN1+rN2)/2:(rN1||rN2);
+  $('rAvg').innerHTML=`<div style="display:flex;justify-content:center;gap:18px;margin-bottom:6px"><span>${whoHTML(0)} <b style="font-size:22px">${rN1||'–'}</b></span><span>${whoHTML(1)} <b style="font-size:22px">${rN2||'–'}</b></span></div>`+(av?`Nota final <b>${fmtN(av)}</b>`:'');
+  $('rFav').innerHTML=(rFav?STAR:STAR_O)+(rFav?'Favorito':'Marcar como favorito');$('rFav').style.color=rFav?'var(--gold)':'';
+  $('rEdit').hidden=rMode==='guest';$('rDel').hidden=rMode==='guest';rStep('rStepF')}
+$('rGrid1').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;rN1=+b.dataset.n;$('rGrid1').innerHTML=gridH(rN1)};
+$('rGrid2').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;rN2=+b.dataset.n;$('rGrid2').innerHTML=gridH(rN2)};
+$('rNext1').onclick=()=>{if(!rN1)return;patchSeen(rId,{n1:rN1,n:0});if(rN2){showFinal();return}showChoice()};
+$('rLocal').onclick=()=>{$('rT').textContent='Vez de '+names[1];$('rGrid2').innerHTML=gridH(0);rN2=0;rStep('rStep2')};
+$('rNext2').onclick=async()=>{if(!rN2)return;
+  if(rMode==='guest'){$('rNext2').disabled=true;try{await post(rReq.room,{n2:rN2})}catch(e){}$('rNext2').disabled=false;addSeen(rReq.f);patchSeen(rReq.f.id,{n1:rReq.f.n1,n2:rN2,n:0});rN1=rReq.f.n1;showFinal();return}
+  patchSeen(rId,{n2:rN2,n:0,req:null});$('rT').textContent='Que nota dão?';showFinal()};
+function showShare(room){const url=BASE+'#n'+room;shareHTML('rShare',url,'Já vimos este filme! Dá a tua nota no Filme a2:');$('rShare').hidden=false;$('rWait').textContent='Quando '+names[1]+' der a nota, aparece aqui sozinha.';$('rWait').hidden=false}
+$('rRemote').onclick=async()=>{const f=seenMap().get(rId);if(!f)return;
+  const room=f.req||Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
+  if(!f.req){try{const r=await post(room,{nr:{id:rId,t:f.t,y:f.y,p:f.p,n1:rN1,names}});if(!r.ok)throw 0}catch(e){$('rWait').textContent='Sem ligação. Tenta outra vez.';$('rWait').hidden=false;return}
+    patchSeen(rId,{req:room});const q=store.get('fad-rreq')||[];q.push({room,id:rId,team});store.set('fad-rreq',q)}
+  showShare(room)};
+$('rFav').onclick=()=>{rFav=!rFav;if(rMode!=='guest')patchSeen(rId,{fav:rFav});showFinal()};
+$('rEdit').onclick=()=>{$('rGrid1').innerHTML=gridH(rN1);rStep('rStep1')};
+$('rOk').onclick=()=>{if(rMode!=='guest')patchSeen(rId,{n1:rN1||0,n2:rN2||0,n:0,fav:rFav});$('rate').hidden=true;if($('s-seen').classList.contains('on'))renderSeen()};
+$('rDel').onclick=()=>{delSeen(rId);$('rate').hidden=true;if($('s-seen').classList.contains('on'))renderSeen()};
+/* notas pedidas à distância: ver se já chegaram */
+async function checkRatingRequests(){const q=store.get('fad-rreq')||[];if(!q.length)return;const left=[];
+  for(const r of q){try{const x=await pollTopic(r.room);if(x.n2){const k='fad-seen:'+r.team,m=new Map(store.get(k)||[]),o=m.get(String(r.id));if(o){m.set(String(r.id),{...o,n2:x.n2,req:null});store.set(k,[...m])}
+      if(rId===String(r.id)&&!$('rate').hidden){rN2=x.n2;showFinal()}}else left.push(r)}catch(e){left.push(r)}}
+  store.set('fad-rreq',left);if($('s-seen').classList.contains('on')&&$('rate').hidden)renderSeen()}
+setInterval(()=>{if(!document.hidden&&($('s-seen').classList.contains('on')||!$('rate').hidden))checkRatingRequests()},6000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkRatingRequests()});
+/* abrir link de nota (pessoa 2) */
+async function openRemoteRating(code){try{const x=await pollTopic(code);if(!x.nr)throw 0;const nr=x.nr;
+    $('n1').value=nr.names[0];$('n2').value=nr.names[1];setTeam();
+    rMode='guest';rReq={room:code,f:{id:nr.id,t:nr.t,y:nr.y,p:nr.p,n1:nr.n1}};rId=String(nr.id);rN1=nr.n1;rN2=x.n2||0;rFav=false;
+    $('rSub').textContent=nr.t+(nr.y?' ('+nr.y+')':'');$('rW2').innerHTML=whoHTML(1)+'<span class="small" style="margin-left:6px">dá a tua nota</span>';
+    $('rT').textContent=nr.names[0]+' pede a tua nota';$('rNext2').textContent='Enviar a minha nota';$('rGrid2').innerHTML=gridH(rN2);
+    rStep('rStep2');$('rate').hidden=false}
+  catch(e){show('s-welcome');$('welErr').textContent='Este link de nota expirou.';$('welErr').hidden=false}}
 $('rate').onclick=e=>{if(e.target.id==='rate')$('rate').hidden=true};
 $('seenList').onclick=e=>{const fv=e.target.closest('[data-fav]'),rt=e.target.closest('[data-rate]'),rm=e.target.closest('[data-rm]');
   if(fv){const f=seenMap().get(fv.dataset.fav);patchSeen(fv.dataset.fav,{fav:!f.fav});renderSeen()}
@@ -1032,7 +1094,7 @@ $('seenList').onclick=e=>{const fv=e.target.closest('[data-fav]'),rt=e.target.cl
   else if(rm){delSeen(rm.dataset.rm);renderSeen()}};
 
 /* ---------- atualizar sozinho para a versão mais recente ---------- */
-const VER='2.9';
+const VER='3.1';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v.v&&v.v!==VER&&!sessionStorage.getItem('fad-up'+v.v)){sessionStorage.setItem('fad-up'+v.v,1);location.replace(BASE+'?v='+encodeURIComponent(v.v)+location.hash)}}).catch(()=>{});
 
 /* ---------- arranque ---------- */
@@ -1042,11 +1104,13 @@ setTeam();drawChips();show('s-welcome');
  const fail=t=>{show('s-welcome');$('welErr').textContent=t;$('welErr').hidden=false};
  if(hs.startsWith('#j=')){try{const j=b64d(hs.slice(3));history.replaceState(null,'',BASE);startGuest(j)}catch(e){}}
  else if(/^#j[a-z0-9]{6,}$/.test(hs)){history.replaceState(null,'',BASE);pollTopic(code).then(x=>{if(!x.j)throw 0;startGuest({...x.j,r:code},x)}).catch(()=>fail('Este link expirou. Pede um novo.'))}
+ else if(/^#n[a-z0-9]{6,}$/.test(hs)){history.replaceState(null,'',BASE);openRemoteRating(code)}
  else if(/^#r[a-z0-9]{6,}$/.test(hs)){history.replaceState(null,'',BASE);pollTopic(code).then(x=>{if(!x.j||!x.c2)throw 0;try{localStorage.removeItem('fad-host')}catch(e){}buildRemote(x.j.d,x.j.f,x.j.c,x.c2,x.j.np?applyProfile(x,x.j.n):x.j.n,'host-done')}).catch(()=>fail('Este link expirou.'))}
  else{const h=store.get('fad-host');
    if(h&&Date.now()-(h.t||0)>12*3600e3){try{localStorage.removeItem('fad-host')}catch(e){}}
    else if(h){$('pendT').textContent='Jogo à espera de '+h.names[1];$('pend').hidden=false}}}
 if(KEY)loadGenres().catch(()=>{});
+checkRatingRequests();
 }
 </script>
 </body>
