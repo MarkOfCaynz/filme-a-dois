@@ -68,6 +68,7 @@ a{color:inherit}
 .lbl{font-family:"Playfair Display",serif;font-size:19px;font-weight:600;margin:0 0 10px}
 .chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:20px;margin:0 -20px;padding:2px 20px 6px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
+.chips.rows2{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:max-content;justify-content:start}
 .chip{flex:none;scroll-snap-align:start;min-height:42px;padding:0 16px;font-size:15px;font-weight:500;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);color:#6f615b;transition:background .15s,color .15s,border-color .15s}
 .chip[aria-pressed=true]{background:rgba(224,58,58,.14);border-color:rgba(224,58,58,.7);color:var(--cream)}
 .chip.all{font-weight:600}
@@ -233,8 +234,8 @@ ol.steps{padding-left:20px;margin:14px 0}ol.steps li{margin:6px 0}
     <label class="who" id="w1"><span class="av" id="a1"></span><input id="n1" maxlength="16" placeholder="Pessoa 1" aria-label="Nome da pessoa 1"></label>
     <label class="who" id="w2"><span class="av" id="a2"></span><input id="n2" maxlength="16" placeholder="Pessoa 2" aria-label="Nome da pessoa 2"></label>
   </div>
-  <div class="sec"><div class="lbl">Géneros</div><div class="chips" id="genres"></div></div>
-  <div class="sec"><div class="lbl">Época</div><div class="chips" id="eras"></div></div>
+  <div class="sec"><div class="lbl">Géneros</div><div class="chips rows2" id="genres"></div></div>
+  <div class="sec"><div class="lbl">Época</div><div class="chips rows2" id="eras"></div></div>
   <div class="sec"><div class="lbl">Nota</div><div class="chips" id="rates"></div></div>
   <div class="sec"><div class="lbl">Filmes por pessoa</div><div class="seg" id="sizes"></div></div>
   <div class="sec">
