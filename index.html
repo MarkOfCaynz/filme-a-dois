@@ -264,6 +264,29 @@ body.game .foot{display:none}
 .rgrid button[aria-pressed=true]{background:linear-gradient(180deg,#ef4b45,#b82424);border-color:transparent;color:#fff}
 .rfav{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:12px}
 .rfav svg{width:20px;height:20px}
+.vstore{position:relative;margin:18px -20px 6px;padding:18px 16px 0;background:radial-gradient(120% 90% at 50% 0,#2a1416,#140909 70%);border-top:1px solid rgba(255,255,255,.05);border-bottom:1px solid rgba(0,0,0,.6);overflow:hidden}
+.vstore::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 2px,transparent 2px 46px);pointer-events:none}
+.neon{position:relative;text-align:center;font-family:"Playfair Display",serif;font-style:italic;font-weight:800;font-size:24px;color:#ffd9d4;text-shadow:0 0 4px #fff,0 0 10px #ff4d4d,0 0 22px #e03a3a,0 0 40px #b81d1d;margin-bottom:16px;animation:flick 6s infinite}
+@keyframes flick{0%,92%,100%{opacity:1}93%{opacity:.55}94%{opacity:1}96%{opacity:.7}}
+.shelf{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;align-items:end;padding:0 2px;perspective:700px}
+.case{position:relative;aspect-ratio:135/190;border-radius:3px 4px 4px 3px;background:#1d1010 center/cover no-repeat;transform:rotateY(-6deg);transform-origin:left center;box-shadow:inset 7px 0 0 rgba(0,0,0,.45),inset 8px 0 0 rgba(255,255,255,.12),inset -1px 0 0 rgba(255,255,255,.25),0 10px 14px -4px rgba(0,0,0,.75);padding:0;min-height:0;transition:transform .2s}
+.case::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,rgba(255,255,255,.32) 0,rgba(255,255,255,.06) 28%,transparent 45%,transparent 80%,rgba(255,255,255,.08));pointer-events:none}
+.case::after{content:"";position:absolute;top:3%;bottom:3%;left:2px;width:3px;border-radius:2px;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,.08));pointer-events:none}
+.case:active{transform:rotateY(0) translateY(-4px)}
+.case.empty{background:rgba(255,255,255,.03);border:1.5px dashed rgba(201,164,106,.35);box-shadow:none;transform:none;display:grid;place-items:center;color:rgba(201,164,106,.7);font-size:26px;font-weight:300}
+.case.empty::before,.case.empty::after{display:none}
+.case.r1{box-shadow:inset 7px 0 0 rgba(0,0,0,.45),inset 8px 0 0 rgba(255,255,255,.12),0 0 0 1.5px var(--gold),0 0 18px rgba(201,164,106,.35),0 10px 14px -4px rgba(0,0,0,.75)}
+.plank{position:relative;height:22px;margin:0 -16px;background:linear-gradient(180deg,#7a4e2c 0,#5d3a1f 35%,#3e2512 100%);box-shadow:0 -2px 0 #9a6a3d inset,0 10px 18px rgba(0,0,0,.7)}
+.plank::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 1px,transparent 1px 13px),repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 3px,transparent 3px 37px)}
+.tags5{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;padding:0 18px}
+.tags5 span{justify-self:center;margin-top:4px;min-width:22px;height:14px;padding:0 5px;border-radius:2px;background:#f3e6c9;color:#2a1508;font:700 10px/14px Inter,sans-serif;text-align:center;box-shadow:0 1px 1px rgba(0,0,0,.4)}
+.pick{display:grid;gap:6px;max-height:50vh;overflow:auto;margin-top:12px}
+.pick button{display:flex;align-items:center;gap:12px;min-height:60px;padding:6px 10px;border-radius:12px;background:var(--card);border:1px solid rgba(255,255,255,.06);text-align:left}
+.pick img,.pick .ph{width:34px;height:51px;border-radius:4px;object-fit:cover;flex:none;background:var(--card)}
+.pick b{flex:1;font-weight:600}.pick em{font-style:normal;font-size:13px;color:var(--gold)}
+.slotacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.slotacts button{min-height:50px;border-radius:14px;background:var(--card);border:1px solid rgba(255,255,255,.08)}
+@media (prefers-reduced-motion:reduce){.neon{animation:none}}
 /* cortinas */
 .curtain{position:fixed;inset:0;z-index:80;pointer-events:none;display:flex}
 .curtain .c{flex:1;height:100%;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 22%,transparent 80%,rgba(0,0,0,.6)),repeating-linear-gradient(90deg,#3a0606 0,#6e0f0f 15px,#8f1717 26px,#6e0f0f 37px,#3a0606 50px);transition:transform .85s cubic-bezier(.7,0,.3,1)}
@@ -408,6 +431,11 @@ body.game .foot{display:none}
 <section class="screen" id="s-seen">
   <h1 style="font-size:36px">Já vimos</h1>
   <p id="seenTeam" class="small" style="margin:6px 0 0"></p>
+  <div class="vstore">
+    <div class="neon">O nosso top 5</div>
+    <div class="shelf" id="shelf"></div>
+    <div class="plank"><div class="tags5"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></div>
+  </div>
   <input id="seenQ" type="search" placeholder="Procurar filme">
   <div class="chips" id="seenF" style="margin-top:10px"></div>
   <div class="seg" id="seenS" style="margin-top:10px"></div>
@@ -416,7 +444,7 @@ body.game .foot{display:none}
   <div class="row"><button class="ghost" id="seenBack">Voltar</button></div>
 </section>
 
-<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 2.7</p>
+<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 2.8</p>
 </div>
 
 <!-- DETALHE DO FILME -->
@@ -463,6 +491,15 @@ body.game .foot{display:none}
     <p>As escolhas desta ronda perdem-se. Os filmes marcados como "Já vimos" ficam guardados.</p>
     <div class="row"><button class="ghost" id="gmStay">Continuar a jogar</button><button class="btn" id="gmLeave">Sair do jogo</button></div>
   </div>
+</div></div>
+
+<!-- TOP 5 -->
+<div class="help" id="slot" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="slT">
+  <h3 id="slT">Escolher para o top 5</h3>
+  <p class="small" id="slSub" style="margin:4px 0 0"></p>
+  <div class="slotacts" id="slActs"></div>
+  <div class="pick" id="slPick"></div>
+  <button class="ghost wide" id="slX" style="margin-top:14px;min-height:50px">Fechar</button>
 </div></div>
 
 <!-- NOTA -->
@@ -658,7 +695,7 @@ function openSyn(f){
   });
 }
 $('shX').onclick=()=>{$('sheet').hidden=true};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('rate').hidden=true;$('sheet').hidden=true;$('help').hidden=true;$('gmenu').hidden=true}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('slot').hidden=true;$('rate').hidden=true;$('sheet').hidden=true;$('help').hidden=true;$('gmenu').hidden=true}});
 
 /* ---------- jogo ---------- */
 function startTurn(){idx=0;hist=[];$('who').innerHTML=whoHTML(player);show('s-swipe');render()}
@@ -947,8 +984,30 @@ const STAR='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.
 const SF={all:['Todos',()=>true],fav:['★ Favoritos',f=>f.fav],n7:['Nota 7 a 10',f=>f.n>=7],n4:['4 a 6',f=>f.n>=4&&f.n<7],n1:['1 a 3',f=>f.n>=1&&f.n<4],none:['Sem nota',f=>!f.n]};
 const SS={rec:['Recentes',(a,b)=>(b[1].at||0)-(a[1].at||0)],nota:['Melhor nota',(a,b)=>(b[1].n||0)-(a[1].n||0)||(b[1].fav?1:0)-(a[1].fav?1:0)],az:['A–Z',(a,b)=>a[1].t.localeCompare(b[1].t,'pt')]};
 let sf='all',ss='rec';
+const topKey=()=>'fad-top5:'+team;
+function getTop(){const m=seenMap();const t=(store.get(topKey())||[]).slice(0,5);while(t.length<5)t.push(null);return t.map(id=>id&&m.has(String(id))?String(id):null)}
+const setTop=t=>store.set(topKey(),t);
+function renderShelf(){const m=seenMap(),t=getTop();
+  $('shelf').innerHTML=t.map((id,i)=>{if(!id)return `<button class="case empty" data-slot="${i}" aria-label="Escolher filme para o lugar ${i+1}">+</button>`;const f=m.get(id);
+    return `<button class="case${i===0?' r1':''}" data-slot="${i}" style="${f.p?`background-image:url('${IMG}w342${esc(f.p)}')`:''}" aria-label="${i+1}º lugar: ${esc(f.t)}"></button>`}).join('')}
+let slotI=0;
+function openSlot(i){slotI=i;const t=getTop(),m=seenMap(),id=t[i],f=id&&m.get(id);
+  $('slT').textContent=f?(i+1)+'º lugar':'Escolher para o '+(i+1)+'º lugar';
+  $('slSub').textContent=f?f.t+(f.y?' ('+f.y+')':''):'Escolham um dos filmes que já viram.';
+  $('slActs').innerHTML=f?`<button data-a="l" ${i===0?'disabled':''}>← Subir</button><button data-a="r" ${i===4?'disabled':''}>Descer →</button><button data-a="x" style="grid-column:1/-1;color:#ff8a80">Tirar do top 5</button>`:'';
+  const used=new Set(t.filter(Boolean));
+  const list=[...m].filter(([k])=>!used.has(k)).sort((a,b)=>(b[1].fav?1:0)-(a[1].fav?1:0)||(b[1].n||0)-(a[1].n||0)||a[1].t.localeCompare(b[1].t,'pt'));
+  $('slPick').innerHTML=(f?'<p class="small" style="margin:4px 0 0">Trocar por:</p>':'')+(list.length?list.map(([k,x])=>`<button data-id="${esc(k)}">${x.p?`<img src="${IMG}w92${esc(x.p)}" alt="">`:'<span class="ph"></span>'}<b>${esc(x.t)}</b><em>${x.fav?'★ ':''}${x.n||''}</em></button>`).join(''):`<p class="small">${m.size?'Todos os vossos filmes já estão no top 5.':'Ainda não têm filmes em "Já vimos". No jogo, carreguem em "Já vimos" para os juntar.'}</p>`);
+  $('slot').hidden=false}
+$('slActs').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const t=getTop(),i=slotI;
+  if(b.dataset.a==='x')t[i]=null;else{const j=b.dataset.a==='l'?i-1:i+1;[t[i],t[j]]=[t[j],t[i]]}
+  setTop(t);$('slot').hidden=true;renderShelf()};
+$('slPick').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;const t=getTop();t[slotI]=b.dataset.id;setTop(t);$('slot').hidden=true;renderShelf()};
+$('slX').onclick=()=>{$('slot').hidden=true};
+$('slot').onclick=e=>{if(e.target.id==='slot')$('slot').hidden=true};
+$('shelf').onclick=e=>{const b=e.target.closest('[data-slot]');if(b)openSlot(+b.dataset.slot)};
 function renderSeen(){
-  $('seenTeam').textContent=names[0]+' & '+names[1];
+  $('seenTeam').textContent=names[0]+' & '+names[1];renderShelf();
   $('seenF').innerHTML=Object.entries(SF).map(([k,v])=>`<button class="chip" data-f="${k}" aria-pressed="${sf===k}">${v[0]}</button>`).join('');
   $('seenS').innerHTML=Object.entries(SS).map(([k,v])=>`<button class="chip" data-s="${k}" aria-pressed="${ss===k}">${v[0]}</button>`).join('');
   const q=$('seenQ').value.trim().toLowerCase(),all=[...seenMap()];
@@ -973,7 +1032,7 @@ $('seenList').onclick=e=>{const fv=e.target.closest('[data-fav]'),rt=e.target.cl
   else if(rm){delSeen(rm.dataset.rm);renderSeen()}};
 
 /* ---------- atualizar sozinho para a versão mais recente ---------- */
-const VER='2.7';
+const VER='2.8';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v.v&&v.v!==VER&&!sessionStorage.getItem('fad-up'+v.v)){sessionStorage.setItem('fad-up'+v.v,1);location.replace(BASE+'?v='+encodeURIComponent(v.v)+location.hash)}}).catch(()=>{});
 
 /* ---------- arranque ---------- */
