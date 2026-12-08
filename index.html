@@ -200,6 +200,11 @@ ol.steps{padding-left:20px;margin:14px 0}ol.steps li{margin:6px 0}
 .flt button[aria-pressed=true]{color:var(--cream)}
 .flt button[aria-pressed=true] canvas{border-color:var(--red)}
 .ed .row{margin-top:18px}
+.mlist{display:grid;gap:8px;margin-top:14px}
+.mlist button{display:flex;align-items:center;gap:14px;min-height:56px;border-radius:14px;padding:0 16px;background:var(--card);border:1px solid rgba(255,255,255,.07);text-align:left;font-weight:500}
+.mlist button svg{width:20px;height:20px;flex:none;color:var(--soft)}
+.mlist button.danger{color:#ff8a80}.mlist button.danger svg{color:#ff8a80}
+.conf p{color:var(--soft);margin:8px 0 0}
 /* cortinas */
 .curtain{position:fixed;inset:0;z-index:80;pointer-events:none;display:flex}
 .curtain .c{flex:1;height:100%;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 22%,transparent 80%,rgba(0,0,0,.6)),repeating-linear-gradient(90deg,#3a0606 0,#6e0f0f 15px,#8f1717 26px,#6e0f0f 37px,#3a0606 50px);transition:transform .85s cubic-bezier(.7,0,.3,1)}
@@ -277,7 +282,7 @@ ol.steps{padding-left:20px;margin:14px 0}ol.steps li{margin:6px 0}
   <div class="gtop">
     <button class="ib" id="bUndo" aria-label="Voltar à escolha anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
     <div class="mid"><small>A escolher…</small><b id="who">Pessoa 1</b></div>
-    <button class="ib" id="bHome" aria-label="Sair do jogo"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+    <button class="ib" id="bHome" aria-label="Menu do jogo"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
   </div>
   <div class="deck" id="deck"></div>
   <div class="acts">
@@ -320,7 +325,7 @@ ol.steps{padding-left:20px;margin:14px 0}ol.steps li{margin:6px 0}
   <div class="row"><button class="ghost" id="seenBack">Voltar</button></div>
 </section>
 
-<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 1.5</p>
+<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 1.6</p>
 </div>
 
 <!-- DETALHE DO FILME -->
@@ -344,6 +349,25 @@ ol.steps{padding-left:20px;margin:14px 0}ol.steps li{margin:6px 0}
   <div class="flt" id="edF"></div>
   <div class="row"><button class="ghost" id="edCancel">Cancelar</button><button class="btn" id="edOk">Usar foto</button></div>
   <button class="linkbtn" id="edDel" style="margin-top:6px">Remover foto</button>
+</div></div>
+
+<!-- MENU DO JOGO -->
+<div class="help" id="gmenu" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="gmT">
+  <div id="gmMain">
+    <h3 id="gmT">Pausa</h3>
+    <div class="mlist">
+      <button id="gmGo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>Continuar a jogar</button>
+      <button id="gmInfo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>Ver detalhes deste filme</button>
+      <button id="gmUndo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Desfazer a última escolha</button>
+      <button id="gmHow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1.1-1.5 2.2M12 17v.01"/></svg>Como funciona</button>
+      <button id="gmExit" class="danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>Voltar ao menu principal</button>
+    </div>
+  </div>
+  <div id="gmConf" class="conf" hidden>
+    <h3>Sair do jogo?</h3>
+    <p>As escolhas desta ronda perdem-se. Os filmes marcados como "Já vimos" ficam guardados.</p>
+    <div class="row"><button class="ghost" id="gmStay">Continuar a jogar</button><button class="btn" id="gmLeave">Sair do jogo</button></div>
+  </div>
 </div></div>
 
 <!-- COMO FUNCIONA -->
@@ -512,7 +536,7 @@ function openSyn(f){
   });
 }
 $('shX').onclick=()=>{$('sheet').hidden=true};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('sheet').hidden=true;$('help').hidden=true}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('sheet').hidden=true;$('help').hidden=true;$('gmenu').hidden=true}});
 
 /* ---------- jogo ---------- */
 function startTurn(){idx=0;hist=[];$('who').innerHTML=whoHTML(player);show('s-swipe');render()}
@@ -550,8 +574,17 @@ $('ready').onclick=startTurn;
 function backLast(){if(player===1&&!decks[1].length)player=0;if(!hist.length)return;$('who').innerHTML=whoHTML(player);idx=decks[player].length;show('s-swipe');undo()}
 $('handBack').onclick=()=>{player=0;backLast()};$('resBack').onclick=backLast;
 $('bYes').onclick=()=>decide('y');$('bNo').onclick=()=>decide('n');$('bSuper').onclick=()=>decide('s');$('bSeen').onclick=()=>decide('v');$('bUndo').onclick=undo;
-$('bHome').onclick=()=>show('s-setup');
-document.addEventListener('keydown',e=>{if(!$('s-swipe').classList.contains('on')||!$('sheet').hidden)return;const k={ArrowRight:'y',ArrowLeft:'n',ArrowUp:'s',ArrowDown:'v'}[e.key];if(k){e.preventDefault();decide(k)}if(e.key==='Backspace')undo()});
+const gm=(o)=>{$('gmenu').hidden=!o;$('gmMain').hidden=false;$('gmConf').hidden=true;if(o){$('gmUndo').disabled=!hist.length;$('gmGo').focus()}};
+$('bHome').onclick=()=>gm(true);
+$('gmGo').onclick=()=>gm(false);
+$('gmInfo').onclick=()=>{gm(false);const f=decks[player][idx];if(f)openSyn(f)};
+$('gmUndo').onclick=()=>{gm(false);undo()};
+$('gmHow').onclick=()=>{gm(false);$('help').hidden=false;$('helpX').focus()};
+$('gmExit').onclick=()=>{$('gmMain').hidden=true;$('gmConf').hidden=false;$('gmStay').focus()};
+$('gmStay').onclick=()=>gm(false);
+$('gmLeave').onclick=()=>{gm(false);show('s-setup')};
+$('gmenu').onclick=e=>{if(e.target.id==='gmenu')gm(false)};
+document.addEventListener('keydown',e=>{if(!$('s-swipe').classList.contains('on')||!$('sheet').hidden||!$('gmenu').hidden)return;const k={ArrowRight:'y',ArrowLeft:'n',ArrowUp:'s',ArrowDown:'v'}[e.key];if(k){e.preventDefault();decide(k)}if(e.key==='Backspace')undo()});
 function drag(el,f){
   let x0=0,y0=0,dx=0,dy=0,on=false,tgt=null;const st=k=>el.querySelector('.stamp.'+k);
   const dirOf=()=>Math.abs(dx)>Math.abs(dy)?(dx>0?'y':'n'):(dy<0?'s':'v');
