@@ -447,6 +447,7 @@ body.game .foot{display:none}
     <div class="plank"><div class="tags5"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></div>
   </div>
   <input id="seenQ" type="search" placeholder="Procurar filme">
+  <button class="btn wide" id="addFilm" style="margin-top:12px;min-height:50px;display:flex;align-items:center;justify-content:center;gap:8px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Adicionar filme</button>
   <div class="chips" id="seenF" style="margin-top:10px"></div>
   <div class="seg" id="seenS" style="margin-top:10px"></div>
   <p class="small" id="seenStats" style="margin:12px 0 0"></p>
@@ -454,7 +455,7 @@ body.game .foot{display:none}
   <div class="row"><button class="ghost" id="seenBack">Voltar</button></div>
 </section>
 
-<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 3.1</p>
+<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 3.2</p>
 </div>
 
 <!-- DETALHE DO FILME -->
@@ -512,6 +513,14 @@ body.game .foot{display:none}
   <button class="ghost wide" id="slX" style="margin-top:14px;min-height:50px">Fechar</button>
 </div></div>
 
+<!-- ADICIONAR FILME -->
+<div class="help" id="addS" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="adT">
+  <h3 id="adT">Adicionar filme</h3>
+  <input id="adQ" type="search" placeholder="Nome do filme" style="width:100%;min-height:50px;border-radius:12px;border:1px solid var(--line);padding:0 14px;font-size:16px;margin-top:12px;background:var(--card)">
+  <div class="pick" id="adList"></div>
+  <button class="ghost wide" id="adX" style="margin-top:12px;min-height:50px">Fechar</button>
+</div></div>
+
 <!-- NOTA -->
 <div class="help" id="rate" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="rT">
   <h3 id="rT">Que nota dão?</h3>
@@ -519,7 +528,7 @@ body.game .foot{display:none}
   <div id="rStep1"><div class="rwho" id="rW1"></div><div class="rgrid" id="rGrid1"></div><button class="btn wide" id="rNext1" style="margin-top:16px;min-height:52px">Seguinte</button></div>
   <div id="rStepC" hidden>
     <p id="rCq" style="margin:16px 0 0;font-weight:600"></p>
-    <div class="mlist"><button id="rLocal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span id="rLocalT"></span></button><button id="rRemote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 8l5-5 5 5M5 14v6h14v-6"/></svg><span id="rRemoteT"></span></button></div>
+    <div class="mlist"><button id="rLocal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span id="rLocalT"></span></button><button id="rRemote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 8l5-5 5 5M5 14v6h14v-6"/></svg><span id="rRemoteT"></span></button><button id="rLater"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="rLaterT">Fica só a minha nota por agora</span></button></div>
     <div class="shares" id="rShare" hidden></div>
     <p class="small" id="rWait" hidden style="margin:12px 0 0;text-align:center"></p>
   </div>
@@ -716,7 +725,7 @@ function openSyn(f){
   });
 }
 $('shX').onclick=()=>{$('sheet').hidden=true};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('slot').hidden=true;$('rate').hidden=true;$('sheet').hidden=true;$('help').hidden=true;$('gmenu').hidden=true}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('addS').hidden=true;$('slot').hidden=true;$('rate').hidden=true;$('sheet').hidden=true;$('help').hidden=true;$('gmenu').hidden=true}});
 
 /* ---------- jogo ---------- */
 function startTurn(){idx=0;hist=[];$('who').innerHTML=whoHTML(player);show('s-swipe');render()}
@@ -1072,6 +1081,19 @@ $('rFav').onclick=()=>{rFav=!rFav;if(rMode!=='guest')patchSeen(rId,{fav:rFav});s
 $('rEdit').onclick=()=>{$('rGrid1').innerHTML=gridH(rN1);rStep('rStep1')};
 $('rOk').onclick=()=>{if(rMode!=='guest')patchSeen(rId,{n1:rN1||0,n2:rN2||0,n:0,fav:rFav});$('rate').hidden=true;if($('s-seen').classList.contains('on'))renderSeen()};
 $('rDel').onclick=()=>{delSeen(rId);$('rate').hidden=true;if($('s-seen').classList.contains('on'))renderSeen()};
+$('rLater').onclick=()=>{$('rate').hidden=true;if($('s-seen').classList.contains('on'))renderSeen()};
+/* adicionar filme à mão */
+let adT=null,adRes=[];
+$('addFilm').onclick=()=>{setTeam();$('adQ').value='';$('adList').innerHTML='<p class="small">Escreve o nome do filme.</p>';$('addS').hidden=false;setTimeout(()=>$('adQ').focus(),50)};
+$('adX').onclick=()=>{$('addS').hidden=true};
+$('addS').onclick=e=>{if(e.target.id==='addS')$('addS').hidden=true};
+$('adQ').oninput=()=>{clearTimeout(adT);const q=$('adQ').value.trim();if(q.length<2){$('adList').innerHTML='<p class="small">Escreve o nome do filme.</p>';return}
+  adT=setTimeout(async()=>{try{const d=await api('/search/movie',{query:q,include_adult:'false'});if($('adQ').value.trim()!==q)return;adRes=d.results.slice(0,12).map(m=>norm(m));const have=seenMap();
+    $('adList').innerHTML=adRes.length?adRes.map((f,i)=>`<button data-i="${i}">${f.p?`<img src="${IMG}w92${esc(f.p)}" alt="">`:'<span class="ph"></span>'}<b>${esc(f.t)}<span class="small" style="display:block;font-weight:400">${esc(f.y)}</span></b><em>${have.has(String(f.id))?'Já está':'Adicionar'}</em></button>`).join(''):'<p class="small">Não encontrei nenhum filme com esse nome.</p>'}
+  catch(e){$('adList').innerHTML='<p class="small">Sem ligação. Tenta outra vez.</p>'}},350)};
+$('adList').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const f=adRes[+b.dataset.i];if(!f)return;
+  addSeen(f);$('addS').hidden=true;renderSeen();openRate(f.id)};
+
 /* notas pedidas à distância: ver se já chegaram */
 async function checkRatingRequests(){const q=store.get('fad-rreq')||[];if(!q.length)return;const left=[];
   for(const r of q){try{const x=await pollTopic(r.room);if(x.n2){const k='fad-seen:'+r.team,m=new Map(store.get(k)||[]),o=m.get(String(r.id));if(o){m.set(String(r.id),{...o,n2:x.n2,req:null});store.set(k,[...m])}
@@ -1094,7 +1116,7 @@ $('seenList').onclick=e=>{const fv=e.target.closest('[data-fav]'),rt=e.target.cl
   else if(rm){delSeen(rm.dataset.rm);renderSeen()}};
 
 /* ---------- atualizar sozinho para a versão mais recente ---------- */
-const VER='3.1';
+const VER='3.2';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v.v&&v.v!==VER&&!sessionStorage.getItem('fad-up'+v.v)){sessionStorage.setItem('fad-up'+v.v,1);location.replace(BASE+'?v='+encodeURIComponent(v.v)+location.hash)}}).catch(()=>{});
 
 /* ---------- arranque ---------- */
