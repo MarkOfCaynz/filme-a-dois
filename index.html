@@ -303,7 +303,7 @@ body.game .foot{display:none}
 </head>
 <body>
 <div class="wrap">
-<header class="top" id="top" hidden><button class="logo" id="home" aria-label="Filme a2, início"><img src="logo.png" alt=""><span class="word">Filme a<i>2</i></span></button><div class="topR"><button class="pill" id="openSeen">Já vimos (0)</button><button class="pill" id="openKey" aria-label="Definições"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></div></header>
+<header class="top" id="top" hidden><button class="logo" id="home" aria-label="Filme a2, início"><img src="logo.png" alt=""><span class="word">Filme a<i>2</i></span></button><div class="topR"><button class="pill" id="openSeen">Nossos filmes (0)</button><button class="pill" id="openKey" aria-label="Definições"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></div></header>
 
 <!-- BOAS-VINDAS -->
 <section class="screen" id="s-welcome">
@@ -429,7 +429,7 @@ body.game .foot{display:none}
 
 <!-- JÁ VIMOS -->
 <section class="screen" id="s-seen">
-  <h1 style="font-size:36px">Já vimos</h1>
+  <h1 style="font-size:36px">Nossos filmes</h1>
   <p id="seenTeam" class="small" style="margin:6px 0 0"></p>
   <div class="vstore">
     <div class="neon">O nosso top 5</div>
@@ -444,7 +444,7 @@ body.game .foot{display:none}
   <div class="row"><button class="ghost" id="seenBack">Voltar</button></div>
 </section>
 
-<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 2.8</p>
+<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 2.9</p>
 </div>
 
 <!-- DETALHE DO FILME -->
@@ -597,7 +597,7 @@ let avOver=[null,null];
 const photo=i=>avOver[i]!=null?avOver[i]:store.get('fad-av'+(i+1));
 function avHTML(i){const ph=photo(i),n=[$('n1'),$('n2')][i].value.trim();return ph?`<img src="${esc(ph)}" alt="">`:n?esc(n.charAt(0).toUpperCase()):PERSON}
 const whoHTML=i=>`<span class="mini-av">${avHTML(i)}</span>${esc(names[i])}`;
-function updSeenBtn(){$('openSeen').textContent='Já vimos ('+seenMap().size+')'}
+function updSeenBtn(){$('openSeen').textContent='Nossos filmes ('+seenMap().size+')'}
 
 /* ---------- filtros ---------- */
 const saved=store.get('fad-names');if(saved){$('n1').value=saved[0]||'';$('n2').value=saved[1]||''}
@@ -873,14 +873,14 @@ function results(){
   if(matches.length)h=`<div class="lbl" style="margin-top:22px">Em comum</div><ul class="list">${matches.map(f=>li(f,(sup(f)?'♥ ':'')+f.y)).join('')}</ul>`;
   else h=[0,1].map(p=>{const o=base.filter(f=>want(ch[p].get(f.id)));return `<div class="lbl" style="margin-top:22px">${esc(names[p])} queria</div>${o.length?`<ul class="list">${o.map(f=>li(f)).join('')}</ul>`:'<p class="small">Nada desta vez.</p>'}`}).join('');
   const sv=base.filter(f=>a.get(f.id)==='v'||b.get(f.id)==='v').length;
-  if(sv)h+=`<p class="small" style="margin-top:14px">${sv} ${sv===1?'filme foi':'filmes foram'} para "Já vimos".</p>`;
+  if(sv)h+=`<p class="small" style="margin-top:14px">${sv} ${sv===1?'filme foi':'filmes foram'} para "Nossos filmes".</p>`;
   $('lists').innerHTML=h;$('roll').hidden=!matches.length;$('backBox').hidden=true;show('s-res');
   if(mode==='guest')guestFinished();
 }
 $('lists').onclick=e=>{if(e.target.closest('a'))return;const l=e.target.closest('li[data-id]');if(!l)return;const f=decks[0].find(x=>String(x.id)===l.dataset.id);if(f)openSyn(f)};
 $('whereBtn').onclick=()=>{if(picked)openSyn(picked)};
 $('roll').onclick=()=>{if(matches.length)showPick(matches[Math.floor(Math.random()*matches.length)],false)};
-$('watched').onclick=()=>{if(!picked)return;addSeen(picked);$('watched').textContent='Guardado em "Já vimos"';openRate(picked.id)};
+$('watched').onclick=()=>{if(!picked)return;addSeen(picked);$('watched').textContent='Guardado em "Nossos filmes"';openRate(picked.id)};
 $('again').onclick=()=>{mine();show('s-setup')};
 $('home').onclick=()=>{mine();show('s-welcome')};
 
@@ -997,7 +997,7 @@ function openSlot(i){slotI=i;const t=getTop(),m=seenMap(),id=t[i],f=id&&m.get(id
   $('slActs').innerHTML=f?`<button data-a="l" ${i===0?'disabled':''}>← Subir</button><button data-a="r" ${i===4?'disabled':''}>Descer →</button><button data-a="x" style="grid-column:1/-1;color:#ff8a80">Tirar do top 5</button>`:'';
   const used=new Set(t.filter(Boolean));
   const list=[...m].filter(([k])=>!used.has(k)).sort((a,b)=>(b[1].fav?1:0)-(a[1].fav?1:0)||(b[1].n||0)-(a[1].n||0)||a[1].t.localeCompare(b[1].t,'pt'));
-  $('slPick').innerHTML=(f?'<p class="small" style="margin:4px 0 0">Trocar por:</p>':'')+(list.length?list.map(([k,x])=>`<button data-id="${esc(k)}">${x.p?`<img src="${IMG}w92${esc(x.p)}" alt="">`:'<span class="ph"></span>'}<b>${esc(x.t)}</b><em>${x.fav?'★ ':''}${x.n||''}</em></button>`).join(''):`<p class="small">${m.size?'Todos os vossos filmes já estão no top 5.':'Ainda não têm filmes em "Já vimos". No jogo, carreguem em "Já vimos" para os juntar.'}</p>`);
+  $('slPick').innerHTML=(f?'<p class="small" style="margin:4px 0 0">Trocar por:</p>':'')+(list.length?list.map(([k,x])=>`<button data-id="${esc(k)}">${x.p?`<img src="${IMG}w92${esc(x.p)}" alt="">`:'<span class="ph"></span>'}<b>${esc(x.t)}</b><em>${x.fav?'★ ':''}${x.n||''}</em></button>`).join(''):`<p class="small">${m.size?'Todos os vossos filmes já estão no top 5.':'Ainda não têm filmes em "Nossos filmes". No jogo, carreguem em "Já vimos" para os juntar.'}</p>`);
   $('slot').hidden=false}
 $('slActs').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const t=getTop(),i=slotI;
   if(b.dataset.a==='x')t[i]=null;else{const j=b.dataset.a==='l'?i-1:i+1;[t[i],t[j]]=[t[j],t[i]]}
@@ -1014,7 +1014,7 @@ function renderSeen(){
   const list=all.filter(([,f])=>(!q||f.t.toLowerCase().includes(q))&&SF[sf][1](f)).sort(SS[ss][1]);
   const rated=all.filter(([,f])=>f.n);const avg=rated.length?(rated.reduce((s,[,f])=>s+f.n,0)/rated.length).toFixed(1):null;
   $('seenStats').textContent=all.length?`${all.length} ${all.length===1?'filme':'filmes'} · ${(k=>k+(k===1?' favorito':' favoritos'))(all.filter(([,f])=>f.fav).length)}`+(avg?` · nota média ${avg}`:''):'';
-  $('seenList').innerHTML=list.length?list.map(([id,f])=>`<li><a class="cov" href="https://www.themoviedb.org/movie/${encodeURIComponent(id)}?language=pt-PT" target="_blank" rel="noopener" aria-label="Abrir ${esc(f.t)} na TMDB">${thumb(f.p)}</a><div class="x"><strong>${esc(f.t)}</strong><span>${esc(f.y)}</span></div><div class="sv"><button class="favb" data-fav="${esc(id)}" aria-pressed="${!!f.fav}" aria-label="Favorito">${f.fav?STAR:STAR_O}</button><button class="notab ${f.n?(f.n>=7?'hi':''):'empty'}" data-rate="${esc(id)}" aria-label="Dar nota">${f.n?f.n:'Nota'}</button><button class="rmx" data-rm="${esc(id)}" aria-label="Tirar de Já vimos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></li>`).join(''):`<li><div class="x">${q?'Nenhum filme com esse nome.':all.length?'Nenhum filme com este filtro.':'Ainda não marcaram nenhum. No jogo, carreguem em "Já vimos" num filme para o pôr aqui.'}</div></li>`;
+  $('seenList').innerHTML=list.length?list.map(([id,f])=>`<li><a class="cov" href="https://www.themoviedb.org/movie/${encodeURIComponent(id)}?language=pt-PT" target="_blank" rel="noopener" aria-label="Abrir ${esc(f.t)} na TMDB">${thumb(f.p)}</a><div class="x"><strong>${esc(f.t)}</strong><span>${esc(f.y)}</span></div><div class="sv"><button class="favb" data-fav="${esc(id)}" aria-pressed="${!!f.fav}" aria-label="Favorito">${f.fav?STAR:STAR_O}</button><button class="notab ${f.n?(f.n>=7?'hi':''):'empty'}" data-rate="${esc(id)}" aria-label="Dar nota">${f.n?f.n:'Nota'}</button><button class="rmx" data-rm="${esc(id)}" aria-label="Tirar de Nossos filmes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></li>`).join(''):`<li><div class="x">${q?'Nenhum filme com esse nome.':all.length?'Nenhum filme com este filtro.':'Ainda não marcaram nenhum. No jogo, carreguem em "Já vimos" num filme para o pôr aqui.'}</div></li>`;
 }
 $('seenF').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;sf=b.dataset.f;renderSeen()};
 $('seenS').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;ss=b.dataset.s;renderSeen()};
@@ -1032,7 +1032,7 @@ $('seenList').onclick=e=>{const fv=e.target.closest('[data-fav]'),rt=e.target.cl
   else if(rm){delSeen(rm.dataset.rm);renderSeen()}};
 
 /* ---------- atualizar sozinho para a versão mais recente ---------- */
-const VER='2.8';
+const VER='2.9';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v.v&&v.v!==VER&&!sessionStorage.getItem('fad-up'+v.v)){sessionStorage.setItem('fad-up'+v.v,1);location.replace(BASE+'?v='+encodeURIComponent(v.v)+location.hash)}}).catch(()=>{});
 
 /* ---------- arranque ---------- */
