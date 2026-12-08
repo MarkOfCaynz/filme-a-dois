@@ -216,6 +216,17 @@ ol.steps{padding-left:20px;margin:14px 0}ol.steps li{margin:6px 0}
 .sharebox h3{font-size:20px}
 .sharebox p{margin:6px 0 0;color:var(--soft);font-size:13.5px}
 .or{display:flex;align-items:center;gap:12px;color:var(--soft);font-size:13px;width:100%;max-width:300px}.or::before,.or::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.12)}
+/* perfil fixo */
+.lockrow{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:14px;font-size:14px;color:var(--soft);min-height:44px}
+.lockrow>svg{width:16px;height:16px;color:var(--gold)}
+.lockrow .linkbtn{font-size:14px;padding:0 6px}
+#lockSave{display:inline-flex;align-items:center;gap:8px;font-size:14.5px}#lockSave svg{width:16px;height:16px;color:var(--gold)}
+.who input[readonly]{border-color:transparent;background:transparent}
+.avb:disabled{opacity:1;cursor:default}
+.welc{display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--soft)}
+.welc[hidden]{display:none}
+.welc .mini-av{width:34px;height:34px;margin:0;font-size:16px}.welc .mini-av+.mini-av{margin:0 10px 0 -8px}
+.me{width:220px;margin:28px auto 0}
 /* cortinas */
 .curtain{position:fixed;inset:0;z-index:80;pointer-events:none;display:flex}
 .curtain .c{flex:1;height:100%;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 22%,transparent 80%,rgba(0,0,0,.6)),repeating-linear-gradient(90deg,#3a0606 0,#6e0f0f 15px,#8f1717 26px,#6e0f0f 37px,#3a0606 50px);transition:transform .85s cubic-bezier(.7,0,.3,1)}
@@ -239,6 +250,7 @@ ol.steps{padding-left:20px;margin:14px 0}ol.steps li{margin:6px 0}
   <div class="welcome">
     <img src="logo.png" alt="Filme a2">
     <p>O jogo a dois para encontrarem o filme perfeito.</p>
+    <div class="welc" id="welC" hidden></div>
     <p class="err" id="welErr" hidden></p>
     <div class="acts-w">
       <button class="btn" id="goSetup">Começar</button>
@@ -275,6 +287,7 @@ ol.steps{padding-left:20px;margin:14px 0}ol.steps li{margin:6px 0}
     <div class="who" id="w2"><button class="avb" data-i="2" aria-label="Adicionar foto da pessoa 2"><span class="av" id="a2"></span><span class="cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></button><label><input id="n2" maxlength="16" placeholder="Pessoa 2" aria-label="Nome da pessoa 2"></label></div>
     <input type="file" id="photoIn" accept="image/*" hidden>
   </div>
+  <div class="lockrow" id="lockRow"></div>
   <div class="sec"><div class="lbl">Géneros</div><div class="chips rows2" id="genres"></div></div>
   <div class="sec"><div class="lbl">Época</div><div class="chips rows2" id="eras"></div></div>
   <div class="sec"><div class="lbl">Nota</div><div class="chips" id="rates"></div></div>
@@ -332,6 +345,15 @@ ol.steps{padding-left:20px;margin:14px 0}ol.steps li{margin:6px 0}
   </div>
 </section>
 
+<!-- PERFIL DO CONVIDADO -->
+<section class="screen" id="s-me">
+  <div class="head" style="margin-top:4vh"><h1>Cria o teu perfil</h1><p id="meP"></p></div>
+  <div class="who on me"><button class="avb" data-i="me" aria-label="Adicionar a tua foto"><span class="av hand-av" id="meAv"></span><span class="cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></button><label><input id="meN" maxlength="16" placeholder="O teu nome" aria-label="O teu nome"></label></div>
+  <p class="small" style="text-align:center;margin-top:10px">Toca no círculo para pôr foto.</p>
+  <p class="err" id="meErr" hidden style="text-align:center"></p>
+  <div class="sticky"><button class="btn wide" id="meGo">Guardar e começar</button></div>
+</section>
+
 <!-- RESULTADO -->
 <section class="screen res" id="s-res">
   <svg class="mheart" id="mHeart" viewBox="0 0 150 130" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a52"/><stop offset="1" stop-color="#9e1515"/></linearGradient><filter id="gl"><feGaussianBlur stdDeviation="8"/></filter></defs><path d="M75 118S18 84 12 50C7 24 26 8 46 8c13 0 22 7 29 18C82 15 91 8 104 8c20 0 39 16 34 42-6 34-63 68-63 68z" fill="#e03a3a" opacity=".45" filter="url(#gl)"/><path d="M75 118S18 84 12 50C7 24 26 8 46 8c13 0 22 7 29 18C82 15 91 8 104 8c20 0 39 16 34 42-6 34-63 68-63 68z" fill="url(#hg)"/><path d="M52 62l16 15 30-32" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g fill="#c9a46a"><path d="M14 16l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M134 92l1.5 4.5 4.5 1.5-4.5 1.5-1.5 4.5-1.5-4.5-4.5-1.5 4.5-1.5z"/></g></svg>
@@ -353,7 +375,7 @@ ol.steps{padding-left:20px;margin:14px 0}ol.steps li{margin:6px 0}
   <div class="row"><button class="ghost" id="seenBack">Voltar</button></div>
 </section>
 
-<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 2.0</p>
+<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 2.1</p>
 </div>
 
 <!-- DETALHE DO FILME -->
@@ -426,7 +448,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const dur=m=>m?Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m':'';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const NOTOP=['s-welcome','s-swipe','s-hand','s-load'];
+const NOTOP=['s-welcome','s-swipe','s-hand','s-load','s-me'];
 const show=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$('top').hidden=NOTOP.includes(id);$('foot').hidden=id==='s-swipe';window.scrollTo(0,0)};
 
 const DEFAULT_KEY='d9fff6a8ebc521ac94d1515cb6b16b54';
@@ -462,8 +484,23 @@ function saveSeenMap(m){store.set('fad-seen:'+team,[...m]);updSeenBtn()}
 function addSeen(f){const m=seenMap();m.set(String(f.id),{t:f.t,y:f.y,p:f.p});saveSeenMap(m)}
 function delSeen(id){const m=seenMap();m.delete(String(id));saveSeenMap(m)}
 function setTeam(){names=[$('n1').value.trim()||'Pessoa 1',$('n2').value.trim()||'Pessoa 2'];team=teamKey();updSeenBtn();
-  [1,2].forEach(i=>{const v=$('n'+i).value.trim();$('a'+i).innerHTML=avHTML(i-1);$('w'+i).classList.toggle('on',!!v||!!photo(i-1))})}
-const photo=i=>store.get('fad-av'+(i+1));
+  [1,2].forEach(i=>{const v=$('n'+i).value.trim();$('a'+i).innerHTML=avHTML(i-1);$('w'+i).classList.toggle('on',!!v||!!photo(i-1))});drawLock()}
+const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
+function drawLock(){
+  const L=!!store.get('fad-lock');
+  ['n1','n2'].forEach(i=>$(i).readOnly=L);
+  document.querySelectorAll('#s-setup .avb').forEach(b=>{b.disabled=L;b.querySelector('.cam').style.display=L?'none':''});
+  const any=$('n1').value.trim()||$('n2').value.trim(),had=$('lockSave');
+  if(L)$('lockRow').innerHTML=`${LOCK}<span>Perfil fixo</span><button class="linkbtn" id="lockEdit">Editar</button>`;
+  else if(had)had.disabled=!any;
+  else $('lockRow').innerHTML=`<button class="ghost" id="lockSave"${any?'':' disabled'}>${LOCK}Guardar como perfil fixo</button>`;
+  const e=$('lockEdit');if(e)e.onclick=()=>{store.set('fad-lock',false);$('lockRow').innerHTML='';drawLock();$('n1').focus()};
+  const s=$('lockSave');if(s)s.onclick=()=>{store.set('fad-names',[$('n1').value.trim(),$('n2').value.trim()]);store.set('fad-lock',true);drawLock()};
+  const w=$('welC');w.hidden=!L;if(L)w.innerHTML=[0,1].map(i=>`<span class="mini-av">${avHTML(i)}</span>`).join('')+`<span>${esc($('n1').value.trim()||'Pessoa 1')} & ${esc($('n2').value.trim()||'Pessoa 2')}</span>`;
+}
+function mine(){if(mode==='local')return;mode='local';avOver=[null,null];const s=store.get('fad-names')||['',''];$('n1').value=s[0]||'';$('n2').value=s[1]||'';setTeam()}
+let avOver=[null,null];
+const photo=i=>avOver[i]!=null?avOver[i]:store.get('fad-av'+(i+1));
 function avHTML(i){const ph=photo(i),n=[$('n1'),$('n2')][i].value.trim();return ph?`<img src="${esc(ph)}" alt="">`:n?esc(n.charAt(0).toUpperCase()):PERSON}
 const whoHTML=i=>`<span class="mini-av">${avHTML(i)}</span>${esc(names[i])}`;
 function updSeenBtn(){$('openSeen').textContent='Já vimos ('+seenMap().size+')'}
@@ -512,7 +549,7 @@ $('start').onclick=async()=>{
   if(err||!p.length){
     show('s-setup');$('startErr').textContent=err?(err.message==='chave'?'A chave da TMDB não funciona. Carrega no botão de definições.':(lastErr||'Sem ligação à internet')+'. Tenta outra vez.'):'Não encontrei filmes com estes filtros. Experimenta outros.';$('startErr').hidden=false;
     cur.classList.remove('shut');return}
-  decks=[shuffle(p).slice(0,sel.n),[]];ch=[new Map(),new Map()];player=0;mode='local';
+  avOver=[null,null];decks=[shuffle(p).slice(0,sel.n),[]];ch=[new Map(),new Map()];player=0;mode='local';
   $('curP').textContent='Começa '+names[0];
   await Promise.all(decks[0].slice(0,2).map(f=>new Promise(r=>{if(!f.p)return r();const im=new Image();im.onload=im.onerror=r;im.src=IMG+'w500'+f.p;setTimeout(r,2500)})));
   startTurn();await sleep(reduce?0:500);cur.classList.remove('shut');
@@ -617,26 +654,38 @@ function shareHTML(el,url,text){
   const cp=$(el).querySelector('[data-copy]');cp.onclick=async()=>{try{await navigator.clipboard.writeText(url);cp.lastChild.textContent='Copiado'}catch(err){prompt('Copia o link:',url)}};
   const mo=$(el).querySelector('[data-more]');if(mo)mo.onclick=()=>navigator.share({title:'Filme a2',text,url}).catch(()=>{});
 }
-function saveHost(){store.set('fad-host',{room,names,d:decks[0].map(f=>f.id),c1:chStr(decks[0],ch[0]),f:decks[0].map(f=>f.c||0).join(''),t:Date.now()})}
-$('sendLink').onclick=()=>{mode='host';room=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');saveHost();openWait()};
+const CH=3000,chunk=(pre,s)=>{const o=[];for(let i=0;i*CH<s.length;i++)o.push({[pre+i]:s.slice(i*CH,i*CH+CH)});return o};
+const joinCh=(x,pre)=>{const k=+(x||{})[pre+'k'];if(!k||k>20)return '';let s='';for(let i=0;i<k;i++){if(typeof x[pre+i]!=='string')return '';s+=x[pre+i]}return /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(s)?s:''};
+const small=src=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=128;c.getContext('2d').drawImage(im,0,0,128,128);res(c.toDataURL('image/jpeg',.72))};im.onerror=rej;im.src=src});
+async function sendPhoto(r,pre,src){if(!src)return;const parts=chunk(pre,await small(src));for(const p of parts)await post(r,p);await post(r,{[pre+'k']:parts.length})}
+function applyProfile(x,nm){if(!x||!x.p2n)return nm;const n=String(x.p2n).trim().slice(0,16);if(!n)return nm;const ph=joinCh(x,'p2a');
+  mine();$('n2').value=n;if(ph)store.set('fad-av2',ph);
+  store.set('fad-names',[$('n1').value.trim(),n]);store.set('fad-lock',true);setTeam();
+  return [nm[0],n]}
+function saveHost(np){store.set('fad-host',{room,names,np:np?1:0,d:decks[0].map(f=>f.id),c1:chStr(decks[0],ch[0]),f:decks[0].map(f=>f.c||0).join(''),t:Date.now()})}
+$('sendLink').onclick=()=>{const np=!$('n2').value.trim()&&!photo(1);mode='host';room=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');saveHost(np);openWait()};
 function openWait(){
   const h=store.get('fad-host');if(!h)return show('s-setup');
   room=h.room;names=h.names;
-  const j={v:1,n:h.names,d:h.d,c:h.c1,f:h.f};
-  $('waitAv').innerHTML=avHTML(1);$('waitT').textContent='Envia o link a '+h.names[1];
-  $('waitP').textContent=h.names[1]+' joga no seu telemóvel e o resultado aparece aqui sozinho, nos dois telemóveis.';
+  const j={v:1,n:h.names,d:h.d,c:h.c1,f:h.f};if(h.np)j.np=1;
+  $('waitAv').innerHTML=avHTML(1);$('waitT').textContent=h.np?'Envia o link à pessoa 2':'Envia o link a '+h.names[1];
+  $('waitP').textContent=h.np?'Quem receber cria o perfil com nome e foto e escolhe no telemóvel dele. O perfil fica guardado aqui como fixo.':h.names[1]+' joga no seu telemóvel e o resultado aparece aqui sozinho, nos dois telemóveis.';
   $('waitShare').innerHTML='<p class="small" style="grid-column:1/-1">A preparar o link…</p>';
   const ready=url=>shareHTML('waitShare',url,'Ajuda-me a escolher o filme de hoje no Filme a2:');
   if(h.posted)ready(BASE+'#j'+h.room);
-  else post(h.room,{j}).then(r=>{if(!r.ok)throw 0;h.posted=1;store.set('fad-host',h);ready(BASE+'#j'+h.room)}).catch(()=>ready(BASE+'#j='+b64e({...j,r:h.room})));
-  $('waitS').textContent='À espera de '+h.names[1]+'…';show('s-wait');listen(h);
+  else post(h.room,{j}).then(r=>{if(!r.ok)throw 0;h.posted=1;store.set('fad-host',h);ready(BASE+'#j'+h.room);sendPhoto(h.room,'a1_',photo(0)).catch(()=>{})}).catch(()=>ready(BASE+'#j='+b64e({...j,r:h.room})));
+  $('waitS').textContent='À espera de '+(h.np?'resposta':h.names[1])+'…';show('s-wait');listen(h);
 }
 let es=null;
-function gotResult(h,c2){if(es){es.close();es=null}try{localStorage.removeItem('fad-host')}catch(e){}buildRemote(h.d,h.f,h.c1,c2,h.names,'host-done')}
+async function gotResult(h,c2){if(es){es.close();es=null}try{localStorage.removeItem('fad-host')}catch(e){}
+  let x={};try{x=await pollTopic(h.room)}catch(e){}
+  const nm=h.np?applyProfile(x,h.names):h.names;
+  buildRemote(h.d,h.f,h.c1,x.c2||c2,nm,'host-done')}
+const gotName=n=>{$('waitS').textContent=n+' criou o perfil e está a escolher…'};
 async function listen(h){
   if(es)es.close();
-  try{const x=await pollTopic(h.room);if(x.c2)return gotResult(h,x.c2)}catch(e){}
-  try{es=new EventSource(NTFY+topic(h.room)+'/sse');es.onmessage=ev=>{try{const m=JSON.parse(ev.data);const x=JSON.parse(m.message);if(x.c2)gotResult(h,x.c2)}catch(e){}}}catch(e){}
+  try{const x=await pollTopic(h.room);if(x.c2)return gotResult(h,x.c2);if(x.p2n)gotName(x.p2n)}catch(e){}
+  try{es=new EventSource(NTFY+topic(h.room)+'/sse');es.onmessage=ev=>{try{const m=JSON.parse(ev.data);const x=JSON.parse(m.message);if(x.p2n)gotName(x.p2n);if(x.c2)gotResult(h,x.c2)}catch(e){}}}catch(e){}
 }
 $('waitLocal').onclick=()=>{if(es){es.close();es=null}try{localStorage.removeItem('fad-host')}catch(e){}mode='local';$('handAv').innerHTML=avHTML(1);startTurn()};
 $('waitCancel').onclick=()=>{if(es){es.close();es=null}try{localStorage.removeItem('fad-host')}catch(e){}mode='local';show('s-setup')};
@@ -652,19 +701,28 @@ async function buildRemote(ids,flags,c1,c2,nm,kind){
   catch(e){show('s-welcome')}
   cur.classList.remove('shut');
 }
-async function startGuest(j){
-  mode='guest';room=j.r;names=j.n;$('n1').value=j.n[0];$('n2').value=j.n[1];
+async function startGuest(j,x){
+  mode='guest';room=j.r;names=j.n.slice();$('n1').value=j.n[0];$('n2').value=j.np?'':j.n[1];avOver=[joinCh(x,'a1_'),j.np?'':null];
   const cur=$('curtain');$('curP').textContent=j.n[0]+' já escolheu. É a tua vez!';cur.classList.add('shut');
   try{const [deck]=await Promise.all([fetchDeck(j.d,j.f),sleep(reduce?0:1500)]);
     team=teamKey();decks=[deck,[]];ch=[toMap(deck,j.d,j.c),new Map()];
     decks[1]=shuffle(deck.filter(f=>ch[0].get(f.id)!=='v'));player=1;window._guest=j;
-    if(!decks[1].length)results();else startTurn();
+    if(j.np)openMe();else if(!decks[1].length)results();else startTurn();
   }catch(e){show('s-welcome')}
   await sleep(reduce?0:400);cur.classList.remove('shut');
 }
+function openMe(){const me=store.get('fad-me')||{};$('meN').value=me.n||'';$('meErr').hidden=true;drawMe();
+  $('meP').textContent=names[0]+' convidou-te. O teu nome e foto ficam guardados na app de '+names[0]+'.';show('s-me')}
+function drawMe(){const ph=store.get('fad-avme'),n=$('meN').value.trim();$('meAv').innerHTML=ph?`<img src="${esc(ph)}" alt="">`:n?esc(n.charAt(0).toUpperCase()):PERSON}
+$('meN').oninput=drawMe;
+$('meGo').onclick=()=>{const n=$('meN').value.trim();if(!n){$('meErr').textContent='Escreve o teu nome.';$('meErr').hidden=false;$('meN').focus();return}
+  const ph=store.get('fad-avme')||'',j=window._guest;store.set('fad-me',{n});
+  names[1]=n;$('n2').value=n;avOver[1]=ph;team=teamKey();
+  window._prof=post(j.r,{p2n:n}).then(()=>sendPhoto(j.r,'p2a',ph)).catch(()=>{});
+  if(!decks[1].length)results();else startTurn()};
 function guestFinished(){
   const j=window._guest;if(!j)return;const c2=chStr(decks[0],ch[1]);
-  post(j.r,{c2}).catch(()=>{});
+  (window._prof||Promise.resolve()).finally(()=>post(j.r,{c2}).catch(()=>{}));
   const url=BASE+'#r'+j.r;
   $('backT').textContent='Enviar o resultado a '+j.n[0];
   $('backP').textContent='Se '+j.n[0]+' tiver a app aberta, já vê o resultado. Se não, envia-lhe este link.';
@@ -681,7 +739,7 @@ $('gmUndo').onclick=()=>{gm(false);undo()};
 $('gmHow').onclick=()=>{gm(false);$('help').hidden=false;$('helpX').focus()};
 $('gmExit').onclick=()=>{$('gmMain').hidden=true;$('gmConf').hidden=false;$('gmStay').focus()};
 $('gmStay').onclick=()=>gm(false);
-$('gmLeave').onclick=()=>{gm(false);show('s-setup')};
+$('gmLeave').onclick=()=>{gm(false);mine();show('s-setup')};
 $('gmenu').onclick=e=>{if(e.target.id==='gmenu')gm(false)};
 document.addEventListener('keydown',e=>{if(!$('s-swipe').classList.contains('on')||!$('sheet').hidden||!$('gmenu').hidden)return;const k={ArrowRight:'y',ArrowLeft:'n',ArrowUp:'s',ArrowDown:'v'}[e.key];if(k){e.preventDefault();decide(k)}if(e.key==='Backspace')undo()});
 function drag(el,f){
@@ -722,8 +780,8 @@ $('lists').onclick=e=>{const l=e.target.closest('li[data-id]');if(!l)return;cons
 $('whereBtn').onclick=()=>{if(picked)openSyn(picked)};
 $('roll').onclick=()=>{if(matches.length)showPick(matches[Math.floor(Math.random()*matches.length)],false)};
 $('watched').onclick=()=>{if(!picked)return;addSeen(picked);$('watched').textContent='Guardado em "Já vimos"'};
-$('again').onclick=()=>show('s-setup');
-$('home').onclick=()=>show('s-welcome');
+$('again').onclick=()=>{mine();show('s-setup')};
+$('home').onclick=()=>{mine();show('s-welcome')};
 
 /* ---------- fotos com filtros de cinema ---------- */
 const FILTERS=[['orig','Original'],['noir','Noir'],['mudo','Cinema mudo'],['tech','Technicolor'],['block','Blockbuster'],['matrix','Matrix'],['vhs','VHS'],['duna','Duna']];
@@ -749,20 +807,20 @@ function paint(base,dst,f){
   if(f==='mudo'){c.strokeStyle='rgba(255,250,235,.35)';c.lineWidth=Math.max(1,W/300);for(let k=0;k<4;k++){const x=Math.random()*W;c.beginPath();c.moveTo(x,0);c.lineTo(x+(Math.random()-.5)*W*.05,H);c.stroke()}}
 }
 function drawEditor(){paint(edBase,$('edC'),edF);$('edF').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===edF))}
-document.querySelectorAll('.avb').forEach(b=>b.onclick=()=>{edSlot=+b.dataset.i;$('photoIn').value='';$('photoIn').click()});
+document.querySelectorAll('.avb').forEach(b=>b.onclick=()=>{edSlot=b.dataset.i;$('photoIn').value='';$('photoIn').click()});
 $('photoIn').onchange=()=>{const file=$('photoIn').files[0];if(!file)return;const img=new Image();const u=URL.createObjectURL(file);
   img.onload=()=>{const s=Math.min(img.naturalWidth,img.naturalHeight),c=document.createElement('canvas');c.width=c.height=512;
     c.getContext('2d').drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,512,512);URL.revokeObjectURL(u);
     edBase=c;edF='orig';
     $('edF').innerHTML=FILTERS.map(([k,n])=>`<button data-f="${k}" aria-pressed="false"><canvas width="136" height="136"></canvas>${n}</button>`).join('');
     $('edF').querySelectorAll('button').forEach(b=>{paint(c,b.querySelector('canvas'),b.dataset.f);b.onclick=()=>{edF=b.dataset.f;drawEditor()}});
-    $('edDel').hidden=!photo(edSlot-1);$('ed').hidden=false;drawEditor()};
+    $('edDel').hidden=!store.get('fad-av'+edSlot);$('ed').hidden=false;drawEditor()};
   img.onerror=()=>{URL.revokeObjectURL(u);$('startErr').textContent='Não consegui abrir essa foto. Experimenta outra.';$('startErr').hidden=false};
   img.src=u};
 $('edCancel').onclick=()=>{$('ed').hidden=true};
 $('edOk').onclick=()=>{const o=document.createElement('canvas');o.width=o.height=320;o.getContext('2d').drawImage($('edC'),0,0,320,320);
-  store.set('fad-av'+edSlot,o.toDataURL('image/jpeg',.85));$('ed').hidden=true;setTeam()};
-$('edDel').onclick=()=>{try{localStorage.removeItem('fad-av'+edSlot)}catch(e){}$('ed').hidden=true;setTeam()};
+  store.set('fad-av'+edSlot,o.toDataURL('image/jpeg',.85));$('ed').hidden=true;if(edSlot==='me')avOver[1]=store.get('fad-avme');setTeam();drawMe()};
+$('edDel').onclick=()=>{try{localStorage.removeItem('fad-av'+edSlot)}catch(e){}$('ed').hidden=true;if(edSlot==='me')avOver[1]='';setTeam();drawMe()};
 
 /* ---------- boas-vindas e ajuda ---------- */
 $('goSetup').onclick=()=>show(KEY?'s-setup':'s-key');
@@ -789,8 +847,8 @@ setTeam();drawChips();show('s-welcome');
  const code=hs.slice(2);
  const fail=t=>{show('s-welcome');$('welErr').textContent=t;$('welErr').hidden=false};
  if(hs.startsWith('#j=')){try{const j=b64d(hs.slice(3));history.replaceState(null,'',BASE);startGuest(j)}catch(e){}}
- else if(/^#j[a-z0-9]{6,}$/.test(hs)){history.replaceState(null,'',BASE);pollTopic(code).then(x=>{if(!x.j)throw 0;startGuest({...x.j,r:code})}).catch(()=>fail('Este link expirou. Pede um novo.'))}
- else if(/^#r[a-z0-9]{6,}$/.test(hs)){history.replaceState(null,'',BASE);pollTopic(code).then(x=>{if(!x.j||!x.c2)throw 0;try{localStorage.removeItem('fad-host')}catch(e){}buildRemote(x.j.d,x.j.f,x.j.c,x.c2,x.j.n,'host-done')}).catch(()=>fail('Este link expirou.'))}
+ else if(/^#j[a-z0-9]{6,}$/.test(hs)){history.replaceState(null,'',BASE);pollTopic(code).then(x=>{if(!x.j)throw 0;startGuest({...x.j,r:code},x)}).catch(()=>fail('Este link expirou. Pede um novo.'))}
+ else if(/^#r[a-z0-9]{6,}$/.test(hs)){history.replaceState(null,'',BASE);pollTopic(code).then(x=>{if(!x.j||!x.c2)throw 0;try{localStorage.removeItem('fad-host')}catch(e){}buildRemote(x.j.d,x.j.f,x.j.c,x.c2,x.j.np?applyProfile(x,x.j.n):x.j.n,'host-done')}).catch(()=>fail('Este link expirou.'))}
  else if(store.get('fad-host'))openWait();}
 if(KEY)loadGenres().catch(()=>{});
 }
