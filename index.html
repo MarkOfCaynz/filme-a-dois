@@ -297,6 +297,11 @@ body.game .foot{display:none}
 .slotacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .slotacts button{min-height:50px;border-radius:14px;background:var(--card);border:1px solid rgba(255,255,255,.08)}
 @media (prefers-reduced-motion:reduce){.neon{animation:none}}
+.list li.swr{display:flex;padding:0;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.list li.swr::-webkit-scrollbar{display:none}
+.swm{flex:0 0 100%;display:flex;align-items:center;gap:14px;padding:10px 0;scroll-snap-align:start;min-height:64px}
+.swdel{flex:0 0 84px;scroll-snap-align:end;min-height:64px;border-radius:12px;margin-left:8px;background:linear-gradient(180deg,#ef4b45,#a81d1d);color:#fff;display:grid;place-items:center;padding:0}
+.swdel svg{width:24px;height:24px}
 /* cortinas */
 .curtain{position:fixed;inset:0;z-index:80;pointer-events:none;display:flex}
 .curtain .c{flex:1;height:100%;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 22%,transparent 80%,rgba(0,0,0,.6)),repeating-linear-gradient(90deg,#3a0606 0,#6e0f0f 15px,#8f1717 26px,#6e0f0f 37px,#3a0606 50px);transition:transform .85s cubic-bezier(.7,0,.3,1)}
@@ -453,7 +458,8 @@ body.game .foot{display:none}
   <h1 style="font-size:36px">Nossos filmes</h1>
   <p id="seenTeam" class="small" style="margin:6px 0 0"></p>
   <div class="vstore">
-    <div class="neon">O nosso top 5</div>
+    <div class="chips" id="topTabs" style="justify-content:center;margin:-4px 0 14px"></div>
+    <div class="neon" id="neonT">O meu top 5</div>
     <div class="shelf" id="shelf"></div>
     <div class="plank"><div class="tags5"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></div>
   </div>
@@ -466,7 +472,7 @@ body.game .foot{display:none}
   <div class="row"><button class="ghost" id="seenBack">Voltar</button></div>
 </section>
 
-<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 4.1</p>
+<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 4.3</p>
 </div>
 
 <!-- DETALHE DO FILME -->
@@ -530,6 +536,12 @@ body.game .foot{display:none}
   <input id="adQ" type="search" placeholder="Nome do filme" style="width:100%;min-height:50px;border-radius:12px;border:1px solid var(--line);padding:0 14px;font-size:16px;margin-top:12px;background:var(--card)">
   <div class="pick" id="adList"></div>
   <button class="ghost wide" id="adX" style="margin-top:12px;min-height:50px">Fechar</button>
+</div></div>
+
+<!-- CONFIRMAR -->
+<div class="help" id="cfm" hidden><div class="in" role="alertdialog" aria-modal="true" aria-labelledby="cfT">
+  <h3 id="cfT">Eliminar?</h3><p class="small" id="cfP" style="margin:6px 0 0"></p>
+  <div class="row"><button class="ghost" id="cfNo">Cancelar</button><button class="btn" id="cfOk" style="background:linear-gradient(180deg,#ef4b45,#a81d1d)">Eliminar</button></div>
 </div></div>
 
 <!-- NOTA -->
@@ -737,7 +749,7 @@ function openSyn(f){
   });
 }
 $('shX').onclick=()=>{$('sheet').hidden=true};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('addS').hidden=true;$('slot').hidden=true;$('rate').hidden=true;$('sheet').hidden=true;$('help').hidden=true;$('gmenu').hidden=true}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('cfm').hidden=true;$('addS').hidden=true;$('slot').hidden=true;$('rate').hidden=true;$('sheet').hidden=true;$('help').hidden=true;$('gmenu').hidden=true}});
 
 /* ---------- jogo ---------- */
 function startTurn(){idx=0;hist=[];$('who').innerHTML=whoHTML(player);show('s-swipe');render()}
@@ -1028,16 +1040,29 @@ const fmtN=v=>v?(Number.isInteger(v)?String(v):v.toFixed(1)):'';
 const SF={all:['Todos',()=>true],fav:['★ Favoritos',f=>f.fav],n7:['Nota 7 a 10',f=>nota(f)>=7],n4:['4 a 6',f=>nota(f)>=4&&nota(f)<7],n1:['1 a 3',f=>nota(f)>=1&&nota(f)<4],none:['Sem nota',f=>!nota(f)]};
 const SS={rec:['Recentes',(a,b)=>(b[1].at||0)-(a[1].at||0)],nota:['Melhor nota',(a,b)=>nota(b[1])-nota(a[1])||(b[1].fav?1:0)-(a[1].fav?1:0)],az:['A–Z',(a,b)=>a[1].t.localeCompare(b[1].t,'pt')]};
 let sf='all',ss='rec';
-const topKey=()=>'fad-top5:'+team;
-function getTop(){const m=seenMap();const t=(store.get(topKey())||[]).slice(0,5);while(t.length<5)t.push(null);return t.map(id=>id&&m.has(String(id))?String(id):null)}
-const setTop=t=>{store.set(topKey(),t);if(synced())FB.saveTop(t)};
-function renderShelf(){const m=seenMap(),t=getTop();
-  $('shelf').innerHTML=t.map((id,i)=>{if(!id)return `<button class="case empty" data-slot="${i}" aria-label="Escolher filme para o lugar ${i+1}">+</button>`;const f=m.get(id);
+/* top 5 individual: cada pessoa tem o seu; o da outra pessoa vê-se mas não se mexe */
+let topV=0;
+const meI=()=>window.FB&&FB.user&&window._cid?FB.meIdx:0;
+const canEdit=()=>!(window.FB&&FB.user&&window._cid)||topV===FB.meIdx;
+function topKey(v){if(window.FB&&FB.user&&window._cid)return v===FB.meIdx?'fad-top5u:'+FB.user.uid:'fad-top5o:'+window._cid;return 'fad-top5:'+team+':'+v}
+function getTopObj(v=topV){let t=store.get(topKey(v));
+  if(!t&&v===meI()){const old=store.get('fad-top5:'+team)||store.get('fad-top5:'+[names[0],names[1]].map(x=>x.toLowerCase().trim()).sort().join(' & '));if(old){const m=seenMap();t=old.map(id=>id&&m.get(String(id))?{id:String(id),t:m.get(String(id)).t,y:m.get(String(id)).y,p:m.get(String(id)).p}:null)}}
+  t=(t||[]).slice(0,5).map(x=>x&&typeof x==='object'?x:null);while(t.length<5)t.push(null);return t}
+function getTop(){return getTopObj().map(x=>x?String(x.id):null)}
+function setTopObj(t){store.set(topKey(topV),t);if(window.FB&&FB.user&&window._cid&&FB.saveMyTop)FB.saveMyTop(t)}
+const setTop=ids=>{const cur=getTopObj(),m=seenMap(),by=new Map(cur.filter(Boolean).map(x=>[String(x.id),x]));setTopObj(ids.map(id=>{if(!id)return null;const f=m.get(String(id))||by.get(String(id));return f?{id:String(id),t:f.t,y:f.y||'',p:f.p||''}:null}))};
+function renderShelf(){const t=getTopObj(),ed=canEdit();
+  const nm=i=>esc(names[i]||('Pessoa '+(i+1)));
+  $('topTabs').innerHTML=[0,1].map(i=>`<button class="chip" data-v="${i}" aria-pressed="${topV===i}">${window.FB&&FB.user&&window._cid&&i===FB.meIdx?'O meu top 5':'Top 5 de '+nm(i)}</button>`).join('');
+  $('neonT').textContent=window.FB&&FB.user&&window._cid&&topV===FB.meIdx?'O meu top 5':'O top 5 de '+(names[topV]||'Pessoa '+(topV+1));
+  $('shelf').innerHTML=t.map((f,i)=>{if(!f)return ed?`<button class="case empty" data-slot="${i}" aria-label="Escolher filme para o lugar ${i+1}">+</button>`:`<div class="case empty" style="opacity:.4"></div>`;
     return `<button class="case${i===0?' r1':''}" data-slot="${i}" style="${f.p?`background-image:url('${IMG}w342${esc(f.p)}')`:''}" aria-label="${i+1}º lugar: ${esc(f.t)}"></button>`}).join('')}
+$('topTabs').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;topV=+b.dataset.v;renderShelf()};
 let slotI=0;
-function openSlot(i){slotI=i;const t=getTop(),m=seenMap(),id=t[i],f=id&&m.get(id);
+function openSlot(i){slotI=i;const t=getTop(),m=seenMap(),id=t[i],f=id&&(m.get(id)||getTopObj()[i]);
+  if(!canEdit()){if(f)window.open('https://www.themoviedb.org/movie/'+encodeURIComponent(id)+'?language=pt-PT','_blank','noopener');return}
   $('slT').textContent=f?(i+1)+'º lugar':'Escolher para o '+(i+1)+'º lugar';
-  $('slSub').textContent=f?f.t+(f.y?' ('+f.y+')':''):'Escolham um dos filmes que já viram.';
+  $('slSub').textContent=f?f.t+(f.y?' ('+f.y+')':''):'Escolhe um dos filmes que já viram.';
   $('slActs').innerHTML=f?`<button data-a="l" ${i===0?'disabled':''}>← Subir</button><button data-a="r" ${i===4?'disabled':''}>Descer →</button><button data-a="x" style="grid-column:1/-1;color:#ff8a80">Tirar do top 5</button>`:'';
   const used=new Set(t.filter(Boolean));
   const list=[...m].filter(([k])=>!used.has(k)).sort((a,b)=>(b[1].fav?1:0)-(a[1].fav?1:0)||nota(b[1])-nota(a[1])||a[1].t.localeCompare(b[1].t,'pt'));
@@ -1058,7 +1083,7 @@ function renderSeen(){
   const list=all.filter(([,f])=>(!q||f.t.toLowerCase().includes(q))&&SF[sf][1](f)).sort(SS[ss][1]);
   const rated=all.filter(([,f])=>nota(f));const avg=rated.length?(rated.reduce((s,[,f])=>s+nota(f),0)/rated.length).toFixed(1):null;
   $('seenStats').textContent=all.length?`${all.length} ${all.length===1?'filme':'filmes'} · ${(k=>k+(k===1?' favorito':' favoritos'))(all.filter(([,f])=>f.fav).length)}`+(avg?` · nota média ${avg}`:''):'';
-  $('seenList').innerHTML=list.length?list.map(([id,f])=>`<li><a class="cov" href="https://www.themoviedb.org/movie/${encodeURIComponent(id)}?language=pt-PT" target="_blank" rel="noopener" aria-label="Abrir ${esc(f.t)} na TMDB">${thumb(f.p)}</a><div class="x"><strong>${esc(f.t)}</strong><span>${esc(f.y)}</span></div><div class="sv"><button class="favb" data-fav="${esc(id)}" aria-pressed="${!!f.fav}" aria-label="Favorito">${f.fav?STAR:STAR_O}</button><button class="notes ${nota(f)?'':'empty'}" data-rate="${esc(id)}" aria-label="Notas">${nota(f)?`<span class="pp"><i>${esc((names[0]||'1').charAt(0).toUpperCase())}</i>${f.n1||(f.n&&!f.n2?f.n:'–')}</span><span class="pp"><i>${esc((names[1]||'2').charAt(0).toUpperCase())}</i>${f.n2||(f.n&&!f.n1?f.n:'–')}</span><b class="${nota(f)>=7?'hi':''}">${fmtN(nota(f))}</b>`:(f.req?'À espera':'Dar nota')}</button></div></li>`).join(''):`<li><div class="x">${q?'Nenhum filme com esse nome.':all.length?'Nenhum filme com este filtro.':'Ainda não marcaram nenhum. No jogo, carreguem em "Já vimos" num filme para o pôr aqui.'}</div></li>`;
+  $('seenList').innerHTML=list.length?list.map(([id,f])=>`<li class="swr"><div class="swm"><a class="cov" href="https://www.themoviedb.org/movie/${encodeURIComponent(id)}?language=pt-PT" target="_blank" rel="noopener" aria-label="Abrir ${esc(f.t)} na TMDB">${thumb(f.p)}</a><div class="x"><strong>${esc(f.t)}</strong><span>${esc(f.y)}</span></div><div class="sv"><button class="favb" data-fav="${esc(id)}" aria-pressed="${!!f.fav}" aria-label="Favorito">${f.fav?STAR:STAR_O}</button><button class="notes ${nota(f)?'':'empty'}" data-rate="${esc(id)}" aria-label="Notas">${nota(f)?`<span class="pp"><i>${esc((names[0]||'1').charAt(0).toUpperCase())}</i>${f.n1||(f.n&&!f.n2?f.n:'–')}</span><span class="pp"><i>${esc((names[1]||'2').charAt(0).toUpperCase())}</i>${f.n2||(f.n&&!f.n1?f.n:'–')}</span><b class="${nota(f)>=7?'hi':''}">${fmtN(nota(f))}</b>`:(f.req?'À espera':'Dar nota')}</button></div></div><button class="swdel" data-del="${esc(id)}" aria-label="Eliminar ${esc(f.t)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></li>`).join(''):`<li><div class="x">${q?'Nenhum filme com esse nome.':all.length?'Nenhum filme com este filtro.':'Ainda não marcaram nenhum. No jogo, carreguem em "Já vimos" num filme para o pôr aqui.'}</div></li>`;
 }
 $('seenF').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;sf=b.dataset.f;renderSeen()};
 $('seenS').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;ss=b.dataset.s;renderSeen()};
@@ -1126,21 +1151,27 @@ $('rate').onclick=e=>{if(e.target.id==='rate')$('rate').hidden=true};
 $('seenList').onclick=e=>{const fv=e.target.closest('[data-fav]'),rt=e.target.closest('[data-rate]'),rm=e.target.closest('[data-rm]');
   if(fv){const f=seenMap().get(fv.dataset.fav);patchSeen(fv.dataset.fav,{fav:!f.fav});renderSeen()}
   else if(rt)openRate(rt.dataset.rate);
-  else if(rm){delSeen(rm.dataset.rm);renderSeen()}};
+  else if(rm){delSeen(rm.dataset.rm);renderSeen()}
+  else{const dl=e.target.closest('[data-del]');if(dl)askDel(dl.dataset.del)}};
+function askDel(id){const f=seenMap().get(String(id));if(!f)return;$('cfT').textContent='Eliminar "'+f.t+'"?';$('cfP').textContent='Sai dos Nossos filmes, com as notas e o favorito.';$('cfOk').onclick=()=>{delSeen(id);$('cfm').hidden=true;renderSeen()};$('cfm').hidden=false;$('cfNo').focus()}
+$('cfNo').onclick=()=>{$('cfm').hidden=true;document.querySelectorAll('.swr').forEach(r=>r.scrollLeft=0)};
+$('cfm').onclick=e=>{if(e.target.id==='cfm')$('cfNo').click()};
 
 /* ---------- atualizar sozinho para a versão mais recente ---------- */
-const VER='4.1';
+const VER='4.3';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v.v&&v.v!==VER&&!sessionStorage.getItem('fad-up'+v.v)){sessionStorage.setItem('fad-up'+v.v,1);location.replace(BASE+'?v='+encodeURIComponent(v.v)+location.hash)}}).catch(()=>{});
 
 /* ---------- conta Google (Firebase) ---------- */
 window.APP={
   films(map){const k='fad-seen:c:'+window._cid;store.set(k,[...map]);if(team==='c:'+window._cid){updSeenBtn();if($('s-seen').classList.contains('on')&&$('rate').hidden&&$('slot').hidden)renderSeen()}},
-  top(ids){store.set('fad-top5:c:'+window._cid,ids);if($('s-seen').classList.contains('on'))renderShelf()},
+  myTop(arr){if(window.FB&&FB.user)store.set('fad-top5u:'+FB.user.uid,arr);if($('s-seen').classList.contains('on'))renderShelf()},
+  otherTop(arr){store.set('fad-top5o:'+window._cid,arr);if($('s-seen').classList.contains('on'))renderShelf()},
   profile(p){if(mode!=='local')return;if(p.names){$('n1').value=p.names[0]||'';$('n2').value=p.names[1]||'';store.set('fad-names',p.names);store.set('fad-lock',true)}
     ['av1','av2'].forEach((k,i)=>{if(k in p){if(p[k])store.set('fad-av'+(i+1),p[k]);else try{localStorage.removeItem('fad-av'+(i+1))}catch(e){}}});setTeam()},
   state(){setTeam();drawAcc();if($('s-seen').classList.contains('on')&&$('rate').hidden)renderSeen()},
   firstSync(join){const old=new Map(store.get('fad-seen:'+[names[0],names[1]].map(s=>s.toLowerCase().trim()).sort().join(' & '))||[]);
-    for(const [id,v] of old)FB.saveFilm(id,v);const t=store.get('fad-top5:'+[names[0],names[1]].map(s=>s.toLowerCase().trim()).sort().join(' & '));if(t&&t.some(Boolean))FB.saveTop(t);
+    for(const [id,v] of old)FB.saveFilm(id,v);
+    const mt=getTopObj(meI());if(mt.some(Boolean))FB.saveMyTop(mt);
     if(join)return;const pr={names:[$('n1').value.trim(),$('n2').value.trim()]};if(photo(0))pr.av1=photo(0);if(photo(1))pr.av2=photo(1);FB.saveProfile(pr)}
 };
 const GICON='<svg viewBox="0 0 24 24" width="20" height="20"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 01-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0012 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 010-4.6V6.6h-4a12 12 0 000 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 001.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9z"/></svg>';
@@ -1206,12 +1237,14 @@ try{
   const cref=()=>doc(db,'couples',window._cid);
   FB.saveFilm=(id,v)=>setDoc(doc(db,'couples',window._cid,'films',String(id)),clean({...v,up:Date.now()})).catch(()=>{});
   FB.delFilm=id=>deleteDoc(doc(db,'couples',window._cid,'films',String(id))).catch(()=>{});
-  FB.saveTop=ids=>setDoc(doc(db,'couples',window._cid,'data','top5'),{ids:ids.map(x=>x||null)}).catch(()=>{});
+  FB.saveMyTop=arr=>setDoc(doc(db,'profiles',FB.user.uid),{top5:arr.map(x=>x||null)},{merge:true}).catch(()=>{});
+  let otherUnsub=null,otherUid=null;
   FB.saveProfile=p=>setDoc(doc(db,'couples',window._cid,'data','profile'),p,{merge:true}).catch(()=>{});
   function watch(cid,first){stop();window._cid=cid;
-    unsub.push(onSnapshot(cref(),s=>{const d=s.data()||{};FB.members=(d.members||[]).length;FB.meIdx=Math.max(0,(d.members||[]).indexOf(FB.user&&FB.user.uid));A().state()},()=>{}));
+    unsub.push(onSnapshot(cref(),s=>{const d=s.data()||{};FB.members=(d.members||[]).length;FB.meIdx=Math.max(0,(d.members||[]).indexOf(FB.user&&FB.user.uid));
+      const o=(d.members||[]).find(x=>x!==FB.user.uid);if(o&&o!==otherUid){otherUid=o;if(otherUnsub)otherUnsub();otherUnsub=onSnapshot(doc(db,'profiles',o),p=>{A().otherTop(p.exists()&&p.data().top5||[])},()=>{});unsub.push(()=>{otherUnsub&&otherUnsub();otherUnsub=null;otherUid=null})}A().state()},()=>{}));
     unsub.push(onSnapshot(collection(db,'couples',cid,'films'),s=>{const m=new Map();s.forEach(d=>{const v=d.data();delete v.up;m.set(d.id,v)});A().films(m)},()=>{}));
-    unsub.push(onSnapshot(doc(db,'couples',cid,'data','top5'),s=>{if(s.exists())A().top((s.data().ids||[]).map(x=>x||null))},()=>{}));
+    unsub.push(onSnapshot(doc(db,'profiles',FB.user.uid),s=>{if(s.exists()&&s.data().top5)A().myTop(s.data().top5)},()=>{}));
     unsub.push(onSnapshot(doc(db,'couples',cid,'data','profile'),s=>{if(s.exists())A().profile(s.data())},()=>{}));
     if(first)A().firstSync(first==='join');A().state()}
   FB.createCouple=async nm=>{const cid=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'[b%56]).join('');
