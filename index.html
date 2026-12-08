@@ -205,6 +205,17 @@ ol.steps{padding-left:20px;margin:14px 0}ol.steps li{margin:6px 0}
 .mlist button svg{width:20px;height:20px;flex:none;color:var(--soft)}
 .mlist button.danger{color:#ff8a80}.mlist button.danger svg{color:#ff8a80}
 .conf p{color:var(--soft);margin:8px 0 0}
+.shares{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px;margin-top:16px;width:100%}
+.shares a,.shares button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:76px;border-radius:16px;background:var(--card);border:1px solid rgba(255,255,255,.08);font-size:12.5px;font-weight:500;text-decoration:none;color:var(--cream);padding:8px 4px}
+.shares svg{width:26px;height:26px}
+.shares .wa svg{color:#25d366}.shares .ms svg{color:#3d8bff}.shares .sm svg{color:#7be0a2}
+.waitbox{display:flex;align-items:center;gap:10px;justify-content:center;margin-top:22px;color:var(--soft);font-size:14px}
+.dotp{width:10px;height:10px;border-radius:50%;background:var(--red);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25;transform:scale(.7)}}
+.sharebox{width:100%;margin-top:22px;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line);text-align:center}
+.sharebox h3{font-size:20px}
+.sharebox p{margin:6px 0 0;color:var(--soft);font-size:13.5px}
+.or{display:flex;align-items:center;gap:12px;color:var(--soft);font-size:13px;width:100%;max-width:300px}.or::before,.or::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.12)}
 /* cortinas */
 .curtain{position:fixed;inset:0;z-index:80;pointer-events:none;display:flex}
 .curtain .c{flex:1;height:100%;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 22%,transparent 80%,rgba(0,0,0,.6)),repeating-linear-gradient(90deg,#3a0606 0,#6e0f0f 15px,#8f1717 26px,#6e0f0f 37px,#3a0606 50px);transition:transform .85s cubic-bezier(.7,0,.3,1)}
@@ -301,7 +312,22 @@ ol.steps{padding-left:20px;margin:14px 0}ol.steps li{margin:6px 0}
     <h2 id="handT">Passa o telemóvel</h2>
     <p id="handP"></p>
     <button class="btn" id="ready" style="min-width:240px;min-height:54px;font-size:17px">Estou pronto</button>
+    <div class="or">ou</div>
+    <button class="ghost" id="sendLink" style="min-width:240px">Enviar link para jogar à distância</button>
     <button class="linkbtn" id="handBack">Voltar à última escolha</button>
+  </div>
+</section>
+
+<!-- À ESPERA DO OUTRO -->
+<section class="screen" id="s-wait">
+  <div class="center" style="justify-content:flex-start;padding-top:4vh">
+    <span class="av hand-av" id="waitAv" style="border-color:var(--red)"></span>
+    <h2 id="waitT">Envia o link</h2>
+    <p id="waitP"></p>
+    <div class="shares" id="waitShare"></div>
+    <div class="waitbox"><span class="dotp"></span><span id="waitS">À espera…</span></div>
+    <button class="linkbtn" id="waitLocal">Afinal está ao meu lado: passar o telemóvel</button>
+    <button class="linkbtn" id="waitCancel">Cancelar este jogo</button>
   </div>
 </section>
 
@@ -313,6 +339,7 @@ ol.steps{padding-left:20px;margin:14px 0}ol.steps li{margin:6px 0}
   <div class="mcard" id="ticket" hidden><img id="pickImg" alt=""><div><div class="k" id="pickK"></div><div class="big" id="pick"></div><div id="pickInfo"></div><button class="btn" id="whereBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>Ver onde ver</button></div></div>
   <div id="lists" style="width:100%;text-align:left"></div>
   <div class="row"><button class="btn" id="roll">Sortear um</button><button class="ghost" id="watched" hidden>Marcar como visto</button></div>
+  <div class="sharebox" id="backBox" hidden><h3 id="backT">Enviar resultado</h3><p id="backP"></p><div class="shares" id="backShare"></div></div>
   <div class="row" style="margin-top:10px"><button class="ghost" id="again">Continuar a escolher</button><button class="ghost" id="resBack">Voltar à última escolha</button></div>
 </section>
 
@@ -325,7 +352,7 @@ ol.steps{padding-left:20px;margin:14px 0}ol.steps li{margin:6px 0}
   <div class="row"><button class="ghost" id="seenBack">Voltar</button></div>
 </section>
 
-<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 1.6</p>
+<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 1.7</p>
 </div>
 
 <!-- DETALHE DO FILME -->
@@ -484,7 +511,7 @@ $('start').onclick=async()=>{
   if(err||!p.length){
     show('s-setup');$('startErr').textContent=err?(err.message==='chave'?'A chave da TMDB não funciona. Carrega no botão de definições.':(lastErr||'Sem ligação à internet')+'. Tenta outra vez.'):'Não encontrei filmes com estes filtros. Experimenta outros.';$('startErr').hidden=false;
     cur.classList.remove('shut');return}
-  decks=[shuffle(p).slice(0,sel.n),[]];ch=[new Map(),new Map()];player=0;
+  decks=[shuffle(p).slice(0,sel.n),[]];ch=[new Map(),new Map()];player=0;mode='local';
   $('curP').textContent='Começa '+names[0];
   await Promise.all(decks[0].slice(0,2).map(f=>new Promise(r=>{if(!f.p)return r();const im=new Image();im.onload=im.onerror=r;im.src=IMG+'w500'+f.p;setTimeout(r,2500)})));
   startTurn();await sleep(reduce?0:500);cur.classList.remove('shut');
@@ -571,6 +598,71 @@ function endTurn(){
   }else results();
 }
 $('ready').onclick=startTurn;
+
+/* ---------- jogar à distância ---------- */
+const NTFY='https://ntfy.sh/';
+let mode='local',room='';
+const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/')))));
+const BASE=location.origin+location.pathname;
+const chStr=(deck,m)=>deck.map(f=>m.get(f.id)||'n').join('');
+const ICON={wa:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.8 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.2-1.6-1.2-3s.8-2.2 1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.1.1.7-.1 1.4z"/></svg>',ms:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.4 2 2 6.1 2 11.7c0 2.9 1.2 5.5 3.2 7.2V22l2.9-1.6c1.2.3 2.5.5 3.9.5 5.6 0 10-4.1 10-9.7S17.6 2 12 2zm1 13l-2.6-2.8-5 2.8 5.5-5.8 2.6 2.8 5-2.8z"/></svg>',sm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',cp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></svg>',mo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 8l5-5 5 5M5 14v6h14v-6"/></svg>'};
+function shareHTML(el,url,text){
+  const full=text+' '+url,e=encodeURIComponent;
+  $(el).innerHTML=`<a class="wa" href="https://wa.me/?text=${e(full)}" target="_blank" rel="noopener">${ICON.wa}WhatsApp</a><a class="ms" href="fb-messenger://share/?link=${e(url)}">${ICON.ms}Messenger</a><a class="sm" href="sms:&body=${e(full)}">${ICON.sm}SMS</a><button data-copy>${ICON.cp}Copiar</button>`+(navigator.share?`<button data-more>${ICON.mo}Mais</button>`:'');
+  const cp=$(el).querySelector('[data-copy]');cp.onclick=async()=>{try{await navigator.clipboard.writeText(url);cp.lastChild.textContent='Copiado'}catch(err){prompt('Copia o link:',url)}};
+  const mo=$(el).querySelector('[data-more]');if(mo)mo.onclick=()=>navigator.share({title:'Filme a2',text,url}).catch(()=>{});
+}
+function saveHost(){store.set('fad-host',{room,names,d:decks[0].map(f=>f.id),c1:chStr(decks[0],ch[0]),f:decks[0].map(f=>f.c||0).join(''),t:Date.now()})}
+$('sendLink').onclick=()=>{mode='host';room=Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,8);saveHost();openWait()};
+function openWait(){
+  const h=store.get('fad-host');if(!h)return show('s-setup');
+  room=h.room;names=h.names;
+  const url=BASE+'#j='+b64e({v:1,r:h.room,n:h.names,d:h.d,c:h.c1,f:h.f});
+  $('waitAv').innerHTML=avHTML(1);$('waitT').textContent='Envia o link a '+h.names[1];
+  $('waitP').textContent=h.names[1]+' joga no seu telemóvel e o resultado aparece aqui sozinho, nos dois telemóveis.';
+  shareHTML('waitShare',url,'Ajuda-me a escolher o filme de hoje no Filme a2:');
+  $('waitS').textContent='À espera de '+h.names[1]+'…';show('s-wait');listen(h);
+}
+let es=null;
+function gotResult(h,c2){if(es){es.close();es=null}try{localStorage.removeItem('fad-host')}catch(e){}buildRemote(h.d,h.f,h.c1,c2,h.names,'host-done')}
+async function listen(h){
+  if(es)es.close();
+  try{const r=await fetch(NTFY+h.room+'/json?poll=1&since=all');const t=await r.text();for(const line of t.split('\n')){if(!line.trim())continue;const m=JSON.parse(line);if(m.event==='message'){const x=JSON.parse(m.message);if(x.c2)return gotResult(h,x.c2)}}}catch(e){}
+  try{es=new EventSource(NTFY+h.room+'/sse');es.onmessage=ev=>{try{const m=JSON.parse(ev.data);const x=JSON.parse(m.message);if(x.c2)gotResult(h,x.c2)}catch(e){}}}catch(e){}
+}
+$('waitLocal').onclick=()=>{if(es){es.close();es=null}try{localStorage.removeItem('fad-host')}catch(e){}mode='local';$('handAv').innerHTML=avHTML(1);startTurn()};
+$('waitCancel').onclick=()=>{if(es){es.close();es=null}try{localStorage.removeItem('fad-host')}catch(e){}mode='local';show('s-setup')};
+
+async function fetchDeck(ids,flags){
+  const out=await Promise.all(ids.map((id,i)=>api('/movie/'+id).then(m=>({id:m.id,t:m.title||m.original_title,y:(m.release_date||'').slice(0,4),g:(m.genres||[]).map(x=>String(x.id)).filter(x=>GEN[x]),r:m.vote_count>=10?Math.round(m.vote_average*10)/10:null,p:m.poster_path,b:m.backdrop_path,d:m.overview||'',c:+(flags||'')[i]||0})).catch(()=>null)));
+  return out.filter(Boolean);
+}
+const toMap=(deck,ids,str)=>{const m=new Map();ids.forEach((id,i)=>{if(str[i])m.set(id,str[i])});return m};
+async function buildRemote(ids,flags,c1,c2,nm,kind){
+  const cur=$('curtain');$('curP').textContent='A preparar o resultado';cur.classList.add('shut');
+  try{const deck=await fetchDeck(ids,flags);names=nm;decks=[deck,[]];ch=[toMap(deck,ids,c1),toMap(deck,ids,c2)];mode=kind;await sleep(reduce?0:900);results()}
+  catch(e){show('s-welcome')}
+  cur.classList.remove('shut');
+}
+async function startGuest(j){
+  mode='guest';room=j.r;names=j.n;$('n1').value=j.n[0];$('n2').value=j.n[1];
+  const cur=$('curtain');$('curP').textContent=j.n[0]+' já escolheu. É a tua vez!';cur.classList.add('shut');
+  try{const [deck]=await Promise.all([fetchDeck(j.d,j.f),sleep(reduce?0:1500)]);
+    team=teamKey();decks=[deck,[]];ch=[toMap(deck,j.d,j.c),new Map()];
+    decks[1]=shuffle(deck.filter(f=>ch[0].get(f.id)!=='v'));player=1;window._guest=j;
+    if(!decks[1].length)results();else startTurn();
+  }catch(e){show('s-welcome')}
+  await sleep(reduce?0:400);cur.classList.remove('shut');
+}
+function guestFinished(){
+  const j=window._guest;if(!j)return;const c2=chStr(decks[0],ch[1]);
+  fetch(NTFY+j.r,{method:'POST',body:JSON.stringify({c2})}).catch(()=>{});
+  const url=BASE+'#r='+b64e({v:1,n:j.n,d:j.d,c:j.c,c2,f:j.f});
+  $('backT').textContent='Enviar o resultado a '+j.n[0];
+  $('backP').textContent='Se '+j.n[0]+' tiver a app aberta, já vê o resultado. Se não, envia-lhe este link.';
+  shareHTML('backShare',url,'Já escolhi! Vê o nosso resultado no Filme a2:');$('backBox').hidden=false;
+}
 function backLast(){if(player===1&&!decks[1].length)player=0;if(!hist.length)return;$('who').innerHTML=whoHTML(player);idx=decks[player].length;show('s-swipe');undo()}
 $('handBack').onclick=()=>{player=0;backLast()};$('resBack').onclick=backLast;
 $('bYes').onclick=()=>decide('y');$('bNo').onclick=()=>decide('n');$('bSuper').onclick=()=>decide('s');$('bSeen').onclick=()=>decide('v');$('bUndo').onclick=undo;
@@ -609,14 +701,15 @@ function results(){
   matches=base.filter(f=>want(a.get(f.id))&&want(b.get(f.id))).sort((x,y)=>sup(y)-sup(x));
   $('ticket').hidden=true;$('watched').hidden=true;picked=null;let h='';
   $('mHeart').style.display=supers.length||matches.length?'':'none';
-  if(supers.length){$('resT').textContent='Match!';$('resP').textContent=supers.length>1?`Os dois deram Super ♥ a ${supers.length} filmes. Escolhemos um.`:'Os dois deram Super ♥ ao mesmo filme!';showPick(supers[Math.floor(Math.random()*supers.length)],true)}
+  if(supers.length){$('resT').textContent='Match!';$('resP').textContent=supers.length>1?`Os dois deram Super ♥ a ${supers.length} filmes. Escolhemos um.`:'Os dois deram Super ♥ ao mesmo filme!';showPick(mode==='local'?supers[Math.floor(Math.random()*supers.length)]:supers[0],true)}
   else if(matches.length){$('resT').textContent=matches.length===1?'1 match':`${matches.length} matches`;$('resP').textContent='Os dois querem ver estes. Toquem num para ver detalhes, ou sorteiem.'}
   else{$('resT').textContent='Nenhum match';$('resP').textContent='Gostos diferentes esta noite. Aqui fica o que cada um queria.'}
   if(matches.length)h=`<div class="lbl" style="margin-top:22px">Em comum</div><ul class="list">${matches.map(f=>li(f,(sup(f)?'♥ ':'')+f.y)).join('')}</ul>`;
   else h=[0,1].map(p=>{const o=base.filter(f=>want(ch[p].get(f.id)));return `<div class="lbl" style="margin-top:22px">${esc(names[p])} queria</div>${o.length?`<ul class="list">${o.map(f=>li(f)).join('')}</ul>`:'<p class="small">Nada desta vez.</p>'}`}).join('');
   const sv=base.filter(f=>a.get(f.id)==='v'||b.get(f.id)==='v').length;
   if(sv)h+=`<p class="small" style="margin-top:14px">${sv} ${sv===1?'filme foi':'filmes foram'} para "Já vimos".</p>`;
-  $('lists').innerHTML=h;$('roll').hidden=!matches.length;show('s-res');
+  $('lists').innerHTML=h;$('roll').hidden=!matches.length;$('backBox').hidden=true;show('s-res');
+  if(mode==='guest')guestFinished();
 }
 $('lists').onclick=e=>{const l=e.target.closest('li[data-id]');if(!l)return;const f=decks[0].find(x=>String(x.id)===l.dataset.id);if(f)openSyn(f)};
 $('whereBtn').onclick=()=>{if(picked)openSyn(picked)};
@@ -685,6 +778,10 @@ $('seenList').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;del
 
 /* ---------- arranque ---------- */
 setTeam();drawChips();show('s-welcome');
+{const hs=location.hash;
+ if(hs.startsWith('#j=')){try{const j=b64d(hs.slice(3));history.replaceState(null,'',BASE);startGuest(j)}catch(e){}}
+ else if(hs.startsWith('#r=')){try{const r=b64d(hs.slice(3));history.replaceState(null,'',BASE);try{localStorage.removeItem('fad-host')}catch(e){}buildRemote(r.d,r.f,r.c,r.c2,r.n,'host-done')}catch(e){}}
+ else if(store.get('fad-host'))openWait();}
 if(KEY)loadGenres().catch(()=>{});
 }
 </script>
