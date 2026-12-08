@@ -361,12 +361,12 @@ $('handBack').onclick=()=>{player=0;backLast()};$('resBack').onclick=backLast;
 $('bYes').onclick=()=>decide('y');$('bNo').onclick=()=>decide('n');$('bSuper').onclick=()=>decide('s');$('bSeen').onclick=()=>decide('v');$('bUndo').onclick=undo;
 document.addEventListener('keydown',e=>{if(!$('s-swipe').classList.contains('on'))return;const k={ArrowRight:'y',ArrowLeft:'n',ArrowUp:'s',ArrowDown:'v'}[e.key];if(k){e.preventDefault();decide(k)}if(e.key==='Backspace')undo()});
 function drag(el,f){
-  let x0=0,y0=0,dx=0,dy=0,on=false;const st=k=>el.querySelector('.stamp.'+k);
+  let x0=0,y0=0,dx=0,dy=0,on=false,tgt=null;const st=k=>el.querySelector('.stamp.'+k);
   const dirOf=()=>Math.abs(dx)>Math.abs(dy)?(dx>0?'y':'n'):(dy<0?'s':'v');
-  el.addEventListener('pointerdown',e=>{on=true;x0=e.clientX;y0=e.clientY;dx=dy=0;el.setPointerCapture(e.pointerId);el.style.transition='none'});
+  el.addEventListener('pointerdown',e=>{tgt=e.target;on=true;x0=e.clientX;y0=e.clientY;dx=dy=0;el.setPointerCapture(e.pointerId);el.style.transition='none'});
   el.addEventListener('pointermove',e=>{if(!on)return;dx=e.clientX-x0;dy=e.clientY-y0;el.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/18}deg)`;
     const k=dirOf(),amt=Math.max(Math.abs(dx),Math.abs(dy))/110;['y','n','s','v'].forEach(s=>st(s).style.opacity=s===k?Math.min(1,amt):0)});
-  const up=e=>{if(!on)return;on=false;const k=dirOf(),dist=Math.max(Math.abs(dx),Math.abs(dy));if(dist<8&&e&&e.type==='pointerup'&&e.target.closest&&e.target.closest('.ds,.readmore,.tt')){el.style.transform='';openSyn(f);return}if(dist>100)decide(k);else{el.style.transition='transform .2s';el.style.transform='';['y','n','s','v'].forEach(s=>st(s).style.opacity=0)}};
+  const up=e=>{if(!on)return;on=false;const k=dirOf(),dist=Math.max(Math.abs(dx),Math.abs(dy));if(dist<12&&e&&e.type==='pointerup'&&tgt&&tgt.closest&&tgt.closest('.ds,.readmore,.tt')){el.style.transform='';openSyn(f);return}if(dist>100)decide(k);else{el.style.transition='transform .2s';el.style.transform='';['y','n','s','v'].forEach(s=>st(s).style.opacity=0)}};
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
 }
 
