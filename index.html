@@ -334,7 +334,7 @@ body.game .foot{display:none}
 <!-- CONTA -->
 <section class="screen" id="s-acc">
   <div class="card-p">
-    <h1>Conta do casal</h1>
+    <h1>Conta a dois</h1>
     <div id="accBox" style="margin-top:10px"></div>
   </div>
   <div class="row" style="margin-top:26px"><button class="ghost" id="accBack">Voltar</button></div>
@@ -466,7 +466,7 @@ body.game .foot{display:none}
   <div class="row"><button class="ghost" id="seenBack">Voltar</button></div>
 </section>
 
-<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 4.0</p>
+<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 4.1</p>
 </div>
 
 <!-- DETALHE DO FILME -->
@@ -1129,7 +1129,7 @@ $('seenList').onclick=e=>{const fv=e.target.closest('[data-fav]'),rt=e.target.cl
   else if(rm){delSeen(rm.dataset.rm);renderSeen()}};
 
 /* ---------- atualizar sozinho para a versão mais recente ---------- */
-const VER='4.0';
+const VER='4.1';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v.v&&v.v!==VER&&!sessionStorage.getItem('fad-up'+v.v)){sessionStorage.setItem('fad-up'+v.v,1);location.replace(BASE+'?v='+encodeURIComponent(v.v)+location.hash)}}).catch(()=>{});
 
 /* ---------- conta Google (Firebase) ---------- */
@@ -1146,20 +1146,20 @@ window.APP={
 const GICON='<svg viewBox="0 0 24 24" width="20" height="20"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 01-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0012 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 010-4.6V6.6h-4a12 12 0 000 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 001.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9z"/></svg>';
 function drawAcc(){const F=window.FB,box=$('accBox');if(!box)return;
   const st=!F?'loading':!F.ok?'off':!F.user?'out':!window._cid?'nocouple':F.members<2?'invite':'full';
-  $('welAcc').innerHTML=st==='out'||st==='off'?`<button class="ghost" id="welLogin" style="min-height:48px;display:inline-flex;align-items:center;gap:10px">${GICON}Entrar com Google</button>`:st==='full'?`<span class="small">Conta do casal ligada ✓</span>`:st==='invite'||st==='nocouple'?`<button class="linkbtn" id="welLogin">Terminar configuração da conta</button>`:'';
+  $('welAcc').innerHTML=st==='out'||st==='off'?`<button class="ghost" id="welLogin" style="min-height:48px;display:inline-flex;align-items:center;gap:10px">${GICON}Entrar com Google</button>`:st==='full'?`<span class="small">Conta a dois ligada ✓</span>`:st==='invite'||st==='nocouple'?`<button class="linkbtn" id="welLogin">Terminar configuração da conta</button>`:'';
   const wl=$('welLogin');if(wl)wl.onclick=()=>show('s-acc');
   let h='';
   if(st==='loading')h='<p class="small">A ligar…</p>';
   else if(st==='off')h='<p class="err">Não consegui ligar ao serviço de contas. Verifica a internet e tenta outra vez.</p>';
   else if(st==='out')h=`<p>Entrem com Google para guardar tudo na conta (Nossos filmes, notas, top 5, nomes e fotos) e terem a mesma lista nos dois telemóveis.</p><button class="ghost wide" id="accIn" style="margin-top:16px;min-height:56px;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f">${GICON}Entrar com Google</button><p class="err" id="accErr" hidden></p>`;
   else{h=`<p class="small">Ligado como <b style="color:var(--cream)">${esc(F.user.email||F.user.displayName||'')}</b></p>`;
-    if(st==='nocouple')h+=(window._joinCid?`<p style="margin-top:16px">Foste convidado para o casal de alguém. Junta-te para partilharem a mesma lista.</p><button class="btn wide" id="accJoin" style="margin-top:12px;min-height:54px">Juntar-me ao casal</button>`:'')+`<p style="margin-top:18px">Criem a conta do casal. Tudo o que já têm neste telemóvel passa para a conta.</p><button class="${window._joinCid?'ghost':'btn'} wide" id="accNew" style="margin-top:12px;min-height:54px">Criar a conta do casal</button>`;
+    if(st==='nocouple')h+=(window._joinCid?`<p style="margin-top:16px">Foste convidado para uma conta a dois. Junta-te para partilharem a mesma lista.</p><button class="btn wide" id="accJoin" style="margin-top:12px;min-height:54px">Juntar-me</button>`:'')+`<p style="margin-top:18px">Criem a vossa conta a dois (casal, amigos, família). Tudo o que já têm neste telemóvel passa para a conta.</p><button class="${window._joinCid?'ghost':'btn'} wide" id="accNew" style="margin-top:12px;min-height:54px">Criar a conta a dois</button>`;
     else if(st==='invite')h+=`<h3 style="margin-top:18px;font-size:22px">Convida ${esc(names[1]&&names[1]!=='Pessoa 2'?names[1]:'a outra pessoa')}</h3><p class="small">Envia este link. Quando entrar com Google, ficam com a mesma conta.</p><div class="shares" id="accShare"></div><div class="waitbox"><span class="dotp"></span><span>À espera que se junte…</span></div>`;
-    else h+=`<p style="margin-top:18px;font-size:18px">Conta do casal: <b>${esc(names[0])} &amp; ${esc(names[1])}</b> ✓</p><p class="small">Nossos filmes, notas, top 5, nomes e fotos ficam guardados e iguais nos dois telemóveis.</p>`;
+    else h+=`<p style="margin-top:18px;font-size:18px">Conta a dois: <b>${esc(names[0])} &amp; ${esc(names[1])}</b> ✓</p><p class="small">Nossos filmes, notas, top 5, nomes e fotos ficam guardados e iguais nos dois telemóveis.</p>`;
     h+=`<button class="linkbtn" id="accOut" style="margin-top:18px">Sair da conta</button>`}
   box.innerHTML=h;
   const b1=$('accIn');if(b1)b1.onclick=async()=>{b1.disabled=true;try{await F.signIn()}catch(e){const er=$('accErr');if(er){er.textContent='Não deu para entrar ('+(e.code||e.message||'erro')+'). Tenta outra vez.';er.hidden=false}}b1.disabled=false};
-  const b2=$('accNew');if(b2)b2.onclick=async()=>{b2.disabled=true;try{await F.createCouple([$('n1').value.trim(),$('n2').value.trim()])}catch(e){alertBox('Não consegui criar a conta do casal.')}b2.disabled=false};
+  const b2=$('accNew');if(b2)b2.onclick=async()=>{b2.disabled=true;try{await F.createCouple([$('n1').value.trim(),$('n2').value.trim()])}catch(e){alertBox('Não consegui criar a conta a dois.')}b2.disabled=false};
   const b3=$('accJoin');if(b3)b3.onclick=async()=>{b3.disabled=true;try{await F.joinCouple(window._joinCid);window._joinCid=null;try{localStorage.removeItem('fad-join')}catch(e){}}catch(e){alertBox('Não consegui juntar-te. O convite pode já ter sido usado.')}b3.disabled=false};
   const b4=$('accOut');if(b4)b4.onclick=()=>F.signOut();
   if($('accShare'))shareHTML('accShare',BASE+'#c'+window._cid,'Junta-te a mim no Filme a2 para termos a nossa lista de filmes:');
