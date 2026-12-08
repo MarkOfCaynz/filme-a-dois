@@ -71,6 +71,19 @@ ol.steps{padding-left:20px;margin:10px 0}ol.steps li{margin:6px 0}
 .round svg{width:28px;height:28px}
 .round.super{width:80px;height:80px;background:var(--pop);color:#b3122b}.round.super svg{width:38px;height:38px}
 .no{background:var(--paper);color:var(--pink)}.yes{background:#7ee787;color:#0f3d16}
+.acts{gap:10px}
+.mini{width:52px;height:52px;min-height:52px;padding:0;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.16);color:var(--ink)}
+.mini svg{width:22px;height:22px}
+.cap{display:flex;justify-content:center;gap:10px;margin-top:6px;font-size:11px;color:var(--muted)}.cap span{width:52px;text-align:center}.cap span.w64{width:64px}.cap span.w80{width:80px}
+.readmore{display:inline-block;margin-top:4px;font-size:13px;font-weight:700;text-decoration:underline;color:var(--pop)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.sheet[hidden]{display:none}
+.sheet .in{background:var(--paper);color:var(--pink);width:100%;max-width:520px;max-height:85vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom))}
+.sheet .hd{display:flex;gap:14px;align-items:flex-start}
+.sheet img{width:90px;border-radius:10px;flex:none}
+.sheet h3{font-family:Anton,sans-serif;font-weight:400;font-size:28px;line-height:1.05;margin:0 0 6px}
+.sheet p{margin:14px 0 0;font-size:16px;line-height:1.55}
+.sheet .close{width:100%;margin-top:18px;background:var(--pink);color:var(--paper)}
 .acts2{display:flex;justify-content:center;gap:10px;margin-top:12px}
 .acts2 button{min-height:44px;background:rgba(255,255,255,.15);color:var(--ink);font-size:14px;display:flex;align-items:center;gap:8px}
 .acts2 svg{width:18px;height:18px}
@@ -142,15 +155,14 @@ ol.steps{padding-left:20px;margin:10px 0}ol.steps li{margin:6px 0}
   <div class="bar"><i id="prog"></i></div>
   <div class="deck" id="deck"></div>
   <div class="acts">
+    <button class="mini" id="bUndo" aria-label="Voltar atrás"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
     <button class="round no" id="bNo" aria-label="Não quero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <button class="round super" id="bSuper" aria-label="Super quero"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3.1 4.5 6.9 4.5c2.1 0 3.6 1.1 5.1 2.9 1.5-1.8 3-2.9 5.1-2.9 3.8 0 6 3.8 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg></button>
     <button class="round yes" id="bYes" aria-label="Quero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button>
+    <button class="mini" id="bSeen" aria-label="Já vimos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
   </div>
-  <div class="acts2">
-    <button id="bSeen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Já vimos</button>
-    <button id="bUndo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Desfazer</button>
-  </div>
-  <p class="small" style="text-align:center;margin-top:10px">Esquerda = não · Direita = quero · Cima = ♥ super · Baixo = já vimos</p>
+  <div class="cap"><span>Voltar</span><span class="w64">Não</span><span class="w80">Super ♥</span><span class="w64">Quero</span><span>Já vimos</span></div>
+  <p class="small" style="text-align:center;margin-top:8px">Também dá para deslizar: esquerda, direita, cima ou baixo. Toca na sinopse para a ler toda.</p>
 </section>
 
 <!-- PASSAR -->
@@ -160,6 +172,7 @@ ol.steps{padding-left:20px;margin:10px 0}ol.steps li{margin:6px 0}
     <h2 id="handT">Passa o telemóvel</h2>
     <p id="handP" style="margin:0;max-width:30ch"></p>
     <button class="btn" id="ready" style="font-size:18px;min-width:220px">Estou pronto</button>
+    <button class="ghost" id="handBack">Voltar à última escolha</button>
   </div>
 </section>
 
@@ -169,7 +182,7 @@ ol.steps{padding-left:20px;margin:10px 0}ol.steps li{margin:6px 0}
   <p id="resP" style="margin:0"></p>
   <div class="ticket" id="ticket" hidden><img id="pickImg" alt=""><div><div class="k" id="pickK"></div><div class="big" id="pick"></div><div id="pickInfo" style="font-size:14px"></div></div></div>
   <div id="lists"></div>
-  <div class="row"><button class="btn" id="roll">Sortear um</button><button class="ghost" id="watched" hidden>Marcar como visto</button><button class="ghost" id="again">Jogar outra vez</button></div>
+  <div class="row"><button class="btn" id="roll">Sortear um</button><button class="ghost" id="watched" hidden>Marcar como visto</button><button class="ghost" id="again">Jogar outra vez</button><button class="ghost" id="resBack">Voltar à última escolha</button></div>
 </section>
 
 <!-- JÁ VIMOS -->
@@ -181,6 +194,7 @@ ol.steps{padding-left:20px;margin:10px 0}ol.steps li{margin:6px 0}
   <div class="row"><button class="ghost" id="seenBack">Voltar</button></div>
 </section>
 
+<div class="sheet" id="sheet" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="hd"><img id="shImg" alt=""><div><h3 id="shT"></h3><div id="shM" style="font-size:14px"></div></div></div><p id="shD"></p><div id="shP" style="margin-top:12px;font-size:14px;font-weight:600"></div><button class="close" id="shX">Fechar</button></div></div>
 <p class="small foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB.</p>
 </div>
 
@@ -299,17 +313,28 @@ function fillDetail(el,f){getDetail(f).then(x=>{if(!el.isConnected)return;
   else if(x.prov.length)pv.innerHTML='Onde ver: '+x.prov.map(p=>`<img src="${IMG}w92${esc(p.logo_path)}" alt="${esc(p.provider_name)}" title="${esc(p.provider_name)}">`).join('');
   else pv.textContent=x.rent?'Só para alugar ou comprar':'Não está em streaming em Portugal';})}
 
+/* ---------- sinopse completa ---------- */
+function openSyn(f){
+  $('shT').textContent=f.t;$('shM').textContent=[f.y,f.r!=null?'★ '+f.r.toFixed(1):'',f.g.map(g=>GEN[g]).join(', ')].filter(Boolean).join(' · ');
+  $('shImg').src=f.p?IMG+'w185'+f.p:'';$('shImg').hidden=!f.p;$('shD').textContent=f.d||'Sem sinopse.';$('shP').textContent='';$('sheet').hidden=false;$('shX').focus();
+  getDetail(f).then(x=>{if($('shT').textContent!==f.t)return;if(x.d)$('shD').textContent=x.d;if(x.m)$('shM').textContent+=' · '+dur(x.m);
+    $('shP').textContent=f.c===1?'No cinema agora':f.c===2?'Brevemente no cinema':x.prov.length?'Onde ver: '+x.prov.map(p=>p.provider_name).join(', '):''});
+}
+$('shX').onclick=()=>{$('sheet').hidden=true};
+$('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').hidden=true};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('sheet').hidden=true});
+
 /* ---------- jogo ---------- */
 function startTurn(){idx=0;hist=[];$('who').textContent='Vez de '+names[player];show('s-swipe');render()}
 function posterHTML(f,cls){const fl=f.c===1?'EM CARTAZ':f.c===2?'BREVEMENTE':'';const bg=f.p?`background-image:url('${IMG}w500${esc(f.p)}')`:'';
-  return `<div class="poster ${cls}" style="${bg}">${fl?`<span class="flag">${fl}</span>`:''}<span class="stamp y">QUERO</span><span class="stamp n">NÃO</span><span class="stamp s">SUPER ♥</span><span class="stamp v">JÁ VIMOS</span><div class="tags">${f.g.slice(0,3).map(g=>`<b>${esc(GEN[g])}</b>`).join('')}</div><div class="meta"><span>${esc(f.y)}</span>${f.r!=null?`<span>★ ${f.r.toFixed(1)}</span>`:''}<span class="dur"></span></div><div class="tt">${esc(f.t)}</div><div class="ds">${esc(f.d)}</div><div class="prov"></div></div>`}
+  return `<div class="poster ${cls}" style="${bg}">${fl?`<span class="flag">${fl}</span>`:''}<span class="stamp y">QUERO</span><span class="stamp n">NÃO</span><span class="stamp s">SUPER ♥</span><span class="stamp v">JÁ VIMOS</span><div class="tags">${f.g.slice(0,3).map(g=>`<b>${esc(GEN[g])}</b>`).join('')}</div><div class="meta"><span>${esc(f.y)}</span>${f.r!=null?`<span>★ ${f.r.toFixed(1)}</span>`:''}<span class="dur"></span></div><div class="tt">${esc(f.t)}</div><div class="ds">${esc(f.d)}</div><span class="readmore">Ler sinopse completa</span><div class="prov"></div></div>`}
 function render(){
   const d=decks[player];
   $('count').textContent=Math.min(idx+1,d.length)+' / '+d.length;
   $('prog').style.width=(d.length?idx/d.length*100:100)+'%';
   $('bUndo').disabled=!hist.length;
   $('deck').innerHTML=(d[idx+1]?posterHTML(d[idx+1],'back'):'')+(d[idx]?posterHTML(d[idx],'front'):'');
-  const top=$('deck').querySelector('.front');if(top){drag(top);fillDetail(top,d[idx])}
+  const top=$('deck').querySelector('.front');if(top){drag(top,d[idx]);fillDetail(top,d[idx])}
   if(d[idx+1])getDetail(d[idx+1]);
   if(d[idx+2]&&d[idx+2].p){const im=new Image();im.src=IMG+'w500'+d[idx+2].p}
 }
@@ -331,15 +356,17 @@ function endTurn(){
   }else results();
 }
 $('ready').onclick=startTurn;
+function backLast(){if(player===1&&!decks[1].length)player=0;if(!hist.length)return;$('who').textContent='Vez de '+names[player];idx=decks[player].length;show('s-swipe');undo()}
+$('handBack').onclick=()=>{player=0;backLast()};$('resBack').onclick=backLast;
 $('bYes').onclick=()=>decide('y');$('bNo').onclick=()=>decide('n');$('bSuper').onclick=()=>decide('s');$('bSeen').onclick=()=>decide('v');$('bUndo').onclick=undo;
 document.addEventListener('keydown',e=>{if(!$('s-swipe').classList.contains('on'))return;const k={ArrowRight:'y',ArrowLeft:'n',ArrowUp:'s',ArrowDown:'v'}[e.key];if(k){e.preventDefault();decide(k)}if(e.key==='Backspace')undo()});
-function drag(el){
+function drag(el,f){
   let x0=0,y0=0,dx=0,dy=0,on=false;const st=k=>el.querySelector('.stamp.'+k);
   const dirOf=()=>Math.abs(dx)>Math.abs(dy)?(dx>0?'y':'n'):(dy<0?'s':'v');
   el.addEventListener('pointerdown',e=>{on=true;x0=e.clientX;y0=e.clientY;dx=dy=0;el.setPointerCapture(e.pointerId);el.style.transition='none'});
   el.addEventListener('pointermove',e=>{if(!on)return;dx=e.clientX-x0;dy=e.clientY-y0;el.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/18}deg)`;
     const k=dirOf(),amt=Math.max(Math.abs(dx),Math.abs(dy))/110;['y','n','s','v'].forEach(s=>st(s).style.opacity=s===k?Math.min(1,amt):0)});
-  const up=()=>{if(!on)return;on=false;const k=dirOf();if(Math.max(Math.abs(dx),Math.abs(dy))>100)decide(k);else{el.style.transition='transform .2s';el.style.transform='';['y','n','s','v'].forEach(s=>st(s).style.opacity=0)}};
+  const up=e=>{if(!on)return;on=false;const k=dirOf(),dist=Math.max(Math.abs(dx),Math.abs(dy));if(dist<8&&e&&e.type==='pointerup'&&e.target.closest&&e.target.closest('.ds,.readmore,.tt')){el.style.transform='';openSyn(f);return}if(dist>100)decide(k);else{el.style.transition='transform .2s';el.style.transform='';['y','n','s','v'].forEach(s=>st(s).style.opacity=0)}};
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
 }
 
