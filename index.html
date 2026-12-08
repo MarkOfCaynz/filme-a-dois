@@ -314,6 +314,13 @@ body.game .foot{display:none}
 .svc img{width:52px;height:52px;border-radius:13px;filter:grayscale(1) brightness(.6);opacity:.55;transition:filter .15s,opacity .15s;box-shadow:0 0 0 2px transparent}
 .svc[aria-pressed=true]{color:var(--cream)}
 .svc[aria-pressed=true] img{filter:none;opacity:1;box-shadow:0 0 0 2px var(--red),0 0 14px rgba(224,58,58,.4)}
+.wantbox{margin-top:18px}
+.wantrow{display:flex;gap:10px;overflow-x:auto;margin:0 -20px;padding:2px 20px 6px;scrollbar-width:none;scroll-snap-type:x proximity}
+.wantrow::-webkit-scrollbar{display:none}
+.wcard{flex:none;width:96px;padding:0;min-height:0;text-align:left;scroll-snap-align:start;border-radius:10px}
+.wcard img,.wcard .ph{display:block;width:96px;height:144px;border-radius:10px;object-fit:cover;background:var(--card);box-shadow:0 8px 16px rgba(0,0,0,.5)}
+.wcard span{display:block;margin-top:6px;font-size:12.5px;line-height:1.25;color:var(--cream);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wempty{font-size:13.5px;color:var(--soft);padding:10px 0}
 /* cortinas */
 .curtain{position:fixed;inset:0;z-index:80;pointer-events:none;display:flex}
 .curtain .c{flex:1;height:100%;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 22%,transparent 80%,rgba(0,0,0,.6)),repeating-linear-gradient(90deg,#3a0606 0,#6e0f0f 15px,#8f1717 26px,#6e0f0f 37px,#3a0606 50px);transition:transform .85s cubic-bezier(.7,0,.3,1)}
@@ -478,6 +485,7 @@ body.game .foot{display:none}
     <div class="plank"><div class="tags5"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></div>
     <div style="text-align:center;padding:12px 0 14px"><button class="ghost" id="topSave" hidden style="min-height:42px;font-size:14px">Guardar o meu top 5</button><span class="small" id="topNote"></span></div>
   </div>
+  <div class="wantbox" id="wantBox"><div class="lbl" style="display:flex;justify-content:space-between;align-items:baseline">Queremos ver<span class="small" id="wantN"></span></div><div class="wantrow" id="wantRow"></div></div>
   <input id="seenQ" type="search" placeholder="Procurar filme">
   <button class="btn wide" id="addFilm" style="margin-top:12px;min-height:50px;display:flex;align-items:center;justify-content:center;gap:8px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Adicionar filme</button>
   <div class="chips" id="seenF" style="margin-top:10px"></div>
@@ -487,7 +495,7 @@ body.game .foot{display:none}
   <div class="row"><button class="ghost" id="seenBack">Voltar</button></div>
 </section>
 
-<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 5.0</p>
+<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 5.1</p>
 </div>
 
 <!-- DETALHE DO FILME -->
@@ -558,6 +566,17 @@ body.game .foot{display:none}
 <div class="help" id="cfm" hidden><div class="in" role="alertdialog" aria-modal="true" aria-labelledby="cfT">
   <h3 id="cfT">Eliminar?</h3><p class="small" id="cfP" style="margin:6px 0 0"></p>
   <div class="row"><button class="ghost" id="cfNo">Cancelar</button><button class="btn" id="cfOk" style="background:linear-gradient(180deg,#ef4b45,#a81d1d)">Eliminar</button></div>
+</div></div>
+
+<!-- QUEREMOS VER -->
+<div class="help" id="wantS" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="wsT">
+  <h3 id="wsT"></h3><p class="small" id="wsSub" style="margin:4px 0 0">Está na lista "Queremos ver".</p>
+  <div class="mlist">
+    <button id="wsSeen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Já vimos, dar nota</button>
+    <button id="wsInfo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>Ver detalhes e onde ver</button>
+    <button id="wsDel" class="danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Tirar da lista</button>
+  </div>
+  <button class="ghost wide" id="wsX" style="margin-top:12px;min-height:50px">Fechar</button>
 </div></div>
 
 <!-- NOTA -->
@@ -645,7 +664,12 @@ const teamKey=()=>window._cid&&mode==='local'?'c:'+window._cid:[names[0],names[1
 const synced=()=>!!(window._cid&&window.FB&&FB.ok&&mode==='local');
 function seenMap(){return new Map(store.get('fad-seen:'+team)||[])}
 function saveSeenMap(m){const k='fad-seen:'+team;if(synced()&&team==='c:'+window._cid){const prev=new Map(store.get(k)||[]);for(const [id,v] of m){if(JSON.stringify(prev.get(id))!==JSON.stringify(v))FB.saveFilm(id,v)}for(const id of prev.keys())if(!m.has(id))FB.delFilm(id)}store.set(k,[...m]);updSeenBtn()}
-function addSeen(f){const m=seenMap(),o=m.get(String(f.id))||{};m.set(String(f.id),{...o,t:f.t,y:f.y,p:f.p,at:o.at||Date.now()});saveSeenMap(m)}
+function addSeen(f){const m=seenMap(),o=m.get(String(f.id))||{};m.set(String(f.id),{...o,t:f.t,y:f.y,p:f.p,g:f.g||o.g||[],at:o.at||Date.now()});saveSeenMap(m);delWant(f.id)}
+/* Queremos ver: matches que ainda não viram */
+function wantMap(){return new Map(store.get('fad-want:'+team)||[])}
+function saveWantMap(m){const k='fad-want:'+team;if(synced()&&team==='c:'+window._cid&&FB.saveWant){const prev=new Map(store.get(k)||[]);for(const [id,v] of m){if(!prev.has(id))FB.saveWant(id,v)}for(const id of prev.keys())if(!m.has(id))FB.delWant(id)}store.set(k,[...m])}
+function addWant(f){const m=wantMap(),id=String(f.id);if(m.has(id)||seenMap().has(id))return;m.set(id,{id:f.id,t:f.t,y:f.y||'',g:f.g||[],r:f.r==null?null:f.r,p:f.p||'',b:f.b||'',d:(f.d||'').slice(0,600),at:Date.now()});saveWantMap(m)}
+function delWant(id){const m=wantMap();if(m.delete(String(id)))saveWantMap(m)}
 function patchSeen(id,ch){const m=seenMap(),o=m.get(String(id));if(!o)return;m.set(String(id),{...o,...ch});saveSeenMap(m)}
 function delSeen(id){const m=seenMap();m.delete(String(id));saveSeenMap(m)}
 const acc=()=>!!(window.FB&&FB.user&&window._cid&&mode==='local');
@@ -697,6 +721,17 @@ async function loadSvcs(){try{const d=await api('/watch/providers/movie',{watch_
 function drawSvcs(){$('svcs').innerHTML=SVCS.map(x=>`<button class="svc" data-p="${x.provider_id}" aria-pressed="${mySvc.has(String(x.provider_id))}"><img src="${IMG}w92${esc(x.logo_path)}" alt="">${esc(x.provider_name.replace(/ Plus$/,'+'))}</button>`).join('')}
 $('svcs').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const k=b.dataset.p;mySvc.has(k)?mySvc.delete(k):mySvc.add(k);store.set('fad-svc',[...mySvc]);drawSvcs();if(typeof synced==='function'&&synced()&&FB.saveSvc)FB.saveSvc([...mySvc])};
 
+/* ---------- ordem: ao acaso, mas a puxar pelos géneros que mais gostam e pelos 'Queremos ver' ---------- */
+function tasteMap(){const s={},c={};for(const [,f] of seenMap()){const n=nota(f);if(!n||!f.g)continue;for(const g of f.g){s[g]=(s[g]||0)+(n-5.5);c[g]=(c[g]||0)+1}}const t={};for(const g in s)t[g]=s[g]/c[g];return t}
+function smartDeck(pool,n){const T=tasteMap(),seen=seenMap();
+  const w=f=>{const a=(f.g||[]).map(g=>T[g]||0);const s=a.length?a.reduce((x,y)=>x+y,0)/a.length:0;return Math.exp(Math.max(-3,Math.min(3,s))*.35)};
+  const pick=(arr,k)=>{const out=[],rest=arr.slice();while(out.length<k&&rest.length){const tot=rest.reduce((x,f)=>x+w(f),0);let r=Math.random()*tot,i=0;for(;i<rest.length-1;i++){r-=w(rest[i]);if(r<=0)break}out.push(rest.splice(i,1)[0])}return out};
+  const ids=new Set(pool.map(f=>String(f.id)));
+  const wants=[...wantMap().values()].filter(f=>!seen.has(String(f.id))&&!ids.has(String(f.id))).map(f=>({...f,g:f.g||[],c:0}));
+  const nw=Math.min(wants.length,Math.max(1,Math.round(n*.25)));
+  const fromWant=shuffle(wants).slice(0,Math.random()<.85?nw:0);
+  return shuffle([...fromWant,...pick(pool,n-fromWant.length)])}
+
 /* ---------- ir buscar filmes ---------- */
 async function buildPool(){
   const gAll=Object.keys(GEN).every(k=>sel.g.has(k)),gq=gAll?{}:{with_genres:[...sel.g].join('|')};
@@ -726,7 +761,7 @@ $('start').onclick=async()=>{
   if(err||!p.length){
     show('s-setup');$('startErr').textContent=err?(err.message==='chave'?'A chave da TMDB não funciona. Carrega no botão de definições.':(lastErr||'Sem ligação à internet')+'. Tenta outra vez.'):'Não encontrei filmes com estes filtros. Experimenta outros.';$('startErr').hidden=false;
     cur.classList.remove('shut');return}
-  avOver=[null,null];decks=[shuffle(p).slice(0,sel.n),[]];ch=[new Map(),new Map()];player=0;mode='local';
+  avOver=[null,null];decks=[smartDeck(p,sel.n),[]];ch=[new Map(),new Map()];player=0;mode='local';
   $('curP').textContent='Começa '+names[0];
   await Promise.all(decks[0].slice(0,2).map(f=>new Promise(r=>{if(!f.p)return r();const im=new Image();im.onload=im.onerror=r;im.src=IMG+'w500'+f.p;setTimeout(r,2500)})));
   startTurn();await sleep(reduce?0:500);cur.classList.remove('shut');
@@ -780,7 +815,7 @@ function openSyn(f){
   });
 }
 $('shX').onclick=()=>{$('sheet').hidden=true};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('cfm').hidden=true;$('addS').hidden=true;$('slot').hidden=true;$('rate').hidden=true;$('sheet').hidden=true;$('help').hidden=true;$('gmenu').hidden=true}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('wantS').hidden=true;$('cfm').hidden=true;$('addS').hidden=true;$('slot').hidden=true;$('rate').hidden=true;$('sheet').hidden=true;$('help').hidden=true;$('gmenu').hidden=true}});
 
 /* ---------- jogo ---------- */
 function startTurn(){idx=0;hist=[];$('who').innerHTML=whoHTML(player);show('s-swipe');render()}
@@ -950,6 +985,7 @@ function results(){
   const base=decks[0],a=ch[0],b=ch[1],want=v=>v==='y'||v==='s',sup=f=>(a.get(f.id)==='s')+(b.get(f.id)==='s');
   const supers=base.filter(f=>sup(f)===2);
   matches=base.filter(f=>want(a.get(f.id))&&want(b.get(f.id))).sort((x,y)=>sup(y)-sup(x));
+  if(mode==='local'||mode==='host-done')matches.forEach(addWant);
   $('ticket').hidden=true;$('watched').hidden=true;picked=null;let h='';
   $('mHeart').style.display=supers.length||matches.length?'':'none';
   if(supers.length){$('resT').textContent='Match!';$('resP').textContent=supers.length>1?`Os dois deram Super ♥ a ${supers.length} filmes. Escolhemos um.`:'Os dois deram Super ♥ ao mesmo filme!';showPick(mode==='local'?supers[Math.floor(Math.random()*supers.length)]:supers[0],true)}
@@ -1113,8 +1149,16 @@ $('slPick').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;const
 $('slX').onclick=()=>{$('slot').hidden=true};
 $('slot').onclick=e=>{if(e.target.id==='slot')$('slot').hidden=true};
 $('shelf').onclick=e=>{const b=e.target.closest('[data-slot]');if(b)openSlot(+b.dataset.slot)};
+function renderWant(){const l=[...wantMap().values()].sort((a,b)=>(b.at||0)-(a.at||0));$('wantN').textContent=l.length?l.length+(l.length===1?' filme':' filmes'):'';
+  $('wantRow').innerHTML=l.length?l.map(f=>`<button class="wcard" data-w="${esc(f.id)}">${f.p?`<img src="${IMG}w185${esc(f.p)}" alt="" loading="lazy">`:'<span class="ph"></span>'}<span>${esc(f.t)}</span></button>`).join(''):'<p class="wempty">Os matches que ainda não viram aparecem aqui, e voltam a aparecer no jogo mais vezes.</p>'}
+let wId=null;
+$('wantRow').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;wId=b.dataset.w;const f=wantMap().get(wId);if(!f)return;$('wsT').textContent=f.t+(f.y?' ('+f.y+')':'');$('wantS').hidden=false};
+$('wsX').onclick=()=>{$('wantS').hidden=true};$('wantS').onclick=e=>{if(e.target.id==='wantS')$('wantS').hidden=true};
+$('wsSeen').onclick=()=>{const f=wantMap().get(wId);$('wantS').hidden=true;if(!f)return;addSeen(f);renderSeen();openRate(f.id)};
+$('wsInfo').onclick=()=>{const f=wantMap().get(wId);$('wantS').hidden=true;if(f)openSyn({...f,g:f.g||[],r:f.r==null?null:f.r,c:0})};
+$('wsDel').onclick=()=>{delWant(wId);$('wantS').hidden=true;renderSeen()};
 function renderSeen(){
-  $('seenTeam').textContent=names[0]+' & '+names[1];renderShelf();
+  $('seenTeam').textContent=names[0]+' & '+names[1];renderShelf();renderWant();
   $('seenF').innerHTML=Object.entries(SF).map(([k,v])=>`<button class="chip" data-f="${k}" aria-pressed="${sf===k}">${v[0]}</button>`).join('');
   $('seenS').innerHTML=Object.entries(SS).map(([k,v])=>`<button class="chip" data-s="${k}" aria-pressed="${ss===k}">${v[0]}</button>`).join('');
   const q=$('seenQ').value.trim().toLowerCase(),all=[...seenMap()];
@@ -1196,11 +1240,12 @@ $('cfNo').onclick=()=>{$('cfm').hidden=true;document.querySelectorAll('.swr').fo
 $('cfm').onclick=e=>{if(e.target.id==='cfm')$('cfNo').click()};
 
 /* ---------- atualizar sozinho para a versão mais recente ---------- */
-const VER='5.0';
+const VER='5.1';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v.v&&v.v!==VER&&!sessionStorage.getItem('fad-up'+v.v)){sessionStorage.setItem('fad-up'+v.v,1);location.replace(BASE+'?v='+encodeURIComponent(v.v)+location.hash)}}).catch(()=>{});
 
 /* ---------- conta Google (Firebase) ---------- */
 window.APP={
+  want(map){store.set('fad-want:c:'+window._cid,[...map]);if(team==='c:'+window._cid&&$('s-seen').classList.contains('on'))renderWant()},
   films(map){const k='fad-seen:c:'+window._cid;store.set(k,[...map]);if(team==='c:'+window._cid){updSeenBtn();if($('s-seen').classList.contains('on')&&$('rate').hidden&&$('slot').hidden)renderSeen()}},
   myTop(arr){if(window.FB&&FB.user)store.set('fad-top5u:'+FB.user.uid,arr);if($('s-seen').classList.contains('on'))renderShelf()},
   otherTop(arr){store.set('fad-top5o:'+window._cid,arr);if($('s-seen').classList.contains('on'))renderShelf()},
@@ -1210,7 +1255,7 @@ window.APP={
     ['av1','av2'].forEach((k,i)=>{if(k in p){if(p[k])store.set('fad-av'+(i+1),p[k]);else try{localStorage.removeItem('fad-av'+(i+1))}catch(e){}}});avOver=[null,null];setTeam();if(typeof drawMe==='function')try{drawMe()}catch(e){}},
   state(){setTeam();drawAcc();drawSync();if(window.FB&&FB.members>1&&!window._pushedProf){window._pushedProf=1;const me=FB.meIdx,pr={};const v=$('n'+(me+1)).value.trim();if(v)pr['name'+me]=v;if(photo(me))pr['av'+(me+1)]=photo(me);if(Object.keys(pr).length)FB.saveProfile(pr)}if($('s-seen').classList.contains('on')&&$('rate').hidden)renderSeen()},
   firstSync(join){const old=new Map(store.get('fad-seen:'+[names[0],names[1]].map(s=>s.toLowerCase().trim()).sort().join(' & '))||[]);
-    for(const [id,v] of old)FB.saveFilm(id,v);
+    for(const [id,v] of old)FB.saveFilm(id,v);for(const [id,v] of new Map(store.get('fad-want:'+[names[0],names[1]].map(s=>s.toLowerCase().trim()).sort().join(' & '))||[]))FB.saveWant(id,v);
     const mt=getTopObj(meI());if(mt.some(Boolean))FB.saveMyTop(mt);
     if(join)return;const pr={};if($('n1').value.trim())pr.name0=$('n1').value.trim();if(photo(0))pr.av1=photo(0);FB.saveProfile(pr)}
 };
@@ -1278,6 +1323,8 @@ try{
   const cref=()=>doc(db,'couples',window._cid);
   FB.saveFilm=(id,v)=>setDoc(doc(db,'couples',window._cid,'films',String(id)),clean({...v,up:Date.now()})).catch(e=>rep(e));
   FB.delFilm=id=>deleteDoc(doc(db,'couples',window._cid,'films',String(id))).catch(()=>{});
+  FB.saveWant=(id,v)=>setDoc(doc(db,'couples',window._cid,'want',String(id)),clean({...v,up:Date.now()})).catch(e=>rep(e));
+  FB.delWant=id=>deleteDoc(doc(db,'couples',window._cid,'want',String(id))).catch(()=>{});
   const rep=e=>{if(window.toast)window.toast(e&&e.code==='permission-denied'?'A conta não deixou guardar (permissões). Confirma que as regras do Firestore foram publicadas.':'Não consegui guardar na conta: '+((e&&(e.code||e.message))||'erro'),true)};
   FB.saveMyTop=(arr,strict)=>{const pr=setDoc(doc(db,'profiles',FB.user.uid),{top5:arr.map(x=>x||null),name:(FB.user.displayName||'')},{merge:true});return strict?pr:pr.catch(rep)};
   let otherUnsub=null,otherUid=null;
@@ -1285,6 +1332,7 @@ try{
   function watch(cid,first){stop();window._cid=cid;
     unsub.push(onSnapshot(cref(),s=>{const d=s.data()||{};FB.members=(d.members||[]).length;FB.meIdx=Math.max(0,(d.members||[]).indexOf(FB.user&&FB.user.uid));
       const o=(d.members||[]).find(x=>x!==FB.user.uid);if(o&&o!==otherUid){otherUid=o;if(otherUnsub)otherUnsub();otherUnsub=onSnapshot(doc(db,'profiles',o),p=>{A().otherTop(p.exists()&&p.data().top5||[])},e=>rep(e));unsub.push(()=>{otherUnsub&&otherUnsub();otherUnsub=null;otherUid=null})}A().state()},()=>{}));
+    unsub.push(onSnapshot(collection(db,'couples',cid,'want'),s=>{const m=new Map();s.forEach(d=>{const v=d.data();delete v.up;m.set(d.id,v)});A().want(m)},()=>{}));
     unsub.push(onSnapshot(collection(db,'couples',cid,'films'),s=>{const m=new Map();s.forEach(d=>{const v=d.data();delete v.up;m.set(d.id,v)});A().films(m)},()=>{}));
     unsub.push(onSnapshot(doc(db,'profiles',FB.user.uid),s=>{if(s.exists()&&s.data().top5)A().myTop(s.data().top5)},()=>{}));
     unsub.push(onSnapshot(doc(db,'couples',cid,'data','profile'),s=>{if(s.exists())A().profile(s.data())},e=>rep(e)));
