@@ -177,6 +177,29 @@ ol.steps{padding-left:20px;margin:14px 0}ol.steps li{margin:6px 0}
 .help ul{padding:0;margin:12px 0 0;list-style:none;display:grid;gap:10px}
 .help li{display:flex;gap:12px;align-items:flex-start;color:rgba(247,230,208,.9)}
 .help li b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(224,58,58,.18);color:#ff8a80;font-size:13px}
+/* fotos */
+.who{position:relative}
+.avb{position:relative;padding:0;min-height:0;border-radius:50%}
+.av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.av{overflow:hidden}
+.cam{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;border:2px solid var(--bg)}
+.cam svg{width:15px;height:15px}
+.who label{width:100%}
+.mini-av{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;overflow:hidden;vertical-align:-7px;margin-right:8px;background:#2a1212;border:1.5px solid var(--red);font-size:14px}
+.mini-av img{width:100%;height:100%;object-fit:cover}
+.hand-av{width:120px;height:120px;font-size:48px}
+.ed{position:fixed;inset:0;z-index:75;background:rgba(11,6,6,.98);display:flex;align-items:center;justify-content:center;padding:16px}
+.ed[hidden]{display:none}
+.ed .in{width:100%;max-width:440px;text-align:center}
+.ed h3{font-size:26px;margin-bottom:14px}
+.ed canvas.main{width:min(78vw,300px);height:min(78vw,300px);border-radius:50%;box-shadow:0 0 0 3px var(--red),0 0 40px rgba(224,58,58,.35)}
+.flt{display:flex;gap:10px;overflow-x:auto;margin:20px -16px 0;padding:4px 16px 8px;scrollbar-width:none}
+.flt::-webkit-scrollbar{display:none}
+.flt button{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;min-height:0;border-radius:12px;font-size:12px;font-weight:500;color:var(--soft)}
+.flt canvas{width:68px;height:68px;border-radius:12px;border:2px solid transparent}
+.flt button[aria-pressed=true]{color:var(--cream)}
+.flt button[aria-pressed=true] canvas{border-color:var(--red)}
+.ed .row{margin-top:18px}
 /* cortinas */
 .curtain{position:fixed;inset:0;z-index:80;pointer-events:none;display:flex}
 .curtain .c{flex:1;height:100%;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 22%,transparent 80%,rgba(0,0,0,.6)),repeating-linear-gradient(90deg,#3a0606 0,#6e0f0f 15px,#8f1717 26px,#6e0f0f 37px,#3a0606 50px);transition:transform .85s cubic-bezier(.7,0,.3,1)}
@@ -231,8 +254,9 @@ ol.steps{padding-left:20px;margin:14px 0}ol.steps li{margin:6px 0}
     <p>Joguem os dois, no mesmo telemóvel.</p>
   </div>
   <div class="duo">
-    <label class="who" id="w1"><span class="av" id="a1"></span><input id="n1" maxlength="16" placeholder="Pessoa 1" aria-label="Nome da pessoa 1"></label>
-    <label class="who" id="w2"><span class="av" id="a2"></span><input id="n2" maxlength="16" placeholder="Pessoa 2" aria-label="Nome da pessoa 2"></label>
+    <div class="who" id="w1"><button class="avb" data-i="1" aria-label="Adicionar foto da pessoa 1"><span class="av" id="a1"></span><span class="cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></button><label><input id="n1" maxlength="16" placeholder="Pessoa 1" aria-label="Nome da pessoa 1"></label></div>
+    <div class="who" id="w2"><button class="avb" data-i="2" aria-label="Adicionar foto da pessoa 2"><span class="av" id="a2"></span><span class="cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></button><label><input id="n2" maxlength="16" placeholder="Pessoa 2" aria-label="Nome da pessoa 2"></label></div>
+    <input type="file" id="photoIn" accept="image/*" hidden>
   </div>
   <div class="sec"><div class="lbl">Géneros</div><div class="chips rows2" id="genres"></div></div>
   <div class="sec"><div class="lbl">Época</div><div class="chips rows2" id="eras"></div></div>
@@ -268,7 +292,7 @@ ol.steps{padding-left:20px;margin:14px 0}ol.steps li{margin:6px 0}
 <!-- PASSAR -->
 <section class="screen" id="s-hand">
   <div class="center">
-    <svg viewBox="0 0 120 120"><rect x="34" y="10" width="52" height="100" rx="12" fill="none" stroke="#f7e6d0" stroke-width="4"/><circle cx="60" cy="50" r="14" fill="#e03a3a"/><path d="M8 62h18m-8-8l8 8-8 8M112 62H94m8-8l-8 8 8 8" stroke="#c9a46a" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="av hand-av" id="handAv" style="border-color:var(--red);box-shadow:0 0 0 4px rgba(224,58,58,.18),0 0 30px rgba(224,58,58,.35)"></span>
     <h2 id="handT">Passa o telemóvel</h2>
     <p id="handP"></p>
     <button class="btn" id="ready" style="min-width:240px;min-height:54px;font-size:17px">Estou pronto</button>
@@ -296,7 +320,7 @@ ol.steps{padding-left:20px;margin:14px 0}ol.steps li{margin:6px 0}
   <div class="row"><button class="ghost" id="seenBack">Voltar</button></div>
 </section>
 
-<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 1.4</p>
+<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 1.5</p>
 </div>
 
 <!-- DETALHE DO FILME -->
@@ -312,6 +336,15 @@ ol.steps{padding-left:20px;margin:14px 0}ol.steps li{margin:6px 0}
     <div id="shP"></div>
   </div>
 </div>
+
+<!-- EDITOR DE FOTO -->
+<div class="ed" id="ed" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="edT">
+  <h3 id="edT">Escolhe um filtro</h3>
+  <canvas class="main" id="edC" width="512" height="512"></canvas>
+  <div class="flt" id="edF"></div>
+  <div class="row"><button class="ghost" id="edCancel">Cancelar</button><button class="btn" id="edOk">Usar foto</button></div>
+  <button class="linkbtn" id="edDel" style="margin-top:6px">Remover foto</button>
+</div></div>
 
 <!-- COMO FUNCIONA -->
 <div class="help" id="help" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="hT">
@@ -377,7 +410,10 @@ function saveSeenMap(m){store.set('fad-seen:'+team,[...m]);updSeenBtn()}
 function addSeen(f){const m=seenMap();m.set(String(f.id),{t:f.t,y:f.y,p:f.p});saveSeenMap(m)}
 function delSeen(id){const m=seenMap();m.delete(String(id));saveSeenMap(m)}
 function setTeam(){names=[$('n1').value.trim()||'Pessoa 1',$('n2').value.trim()||'Pessoa 2'];team=teamKey();updSeenBtn();
-  [1,2].forEach(i=>{const v=$('n'+i).value.trim();$('a'+i).innerHTML=v?esc(v.charAt(0).toUpperCase()):PERSON;$('w'+i).classList.toggle('on',!!v)})}
+  [1,2].forEach(i=>{const v=$('n'+i).value.trim();$('a'+i).innerHTML=avHTML(i-1);$('w'+i).classList.toggle('on',!!v||!!photo(i-1))})}
+const photo=i=>store.get('fad-av'+(i+1));
+function avHTML(i){const ph=photo(i),n=[$('n1'),$('n2')][i].value.trim();return ph?`<img src="${esc(ph)}" alt="">`:n?esc(n.charAt(0).toUpperCase()):PERSON}
+const whoHTML=i=>`<span class="mini-av">${avHTML(i)}</span>${esc(names[i])}`;
 function updSeenBtn(){$('openSeen').textContent='Já vimos ('+seenMap().size+')'}
 
 /* ---------- filtros ---------- */
@@ -479,7 +515,7 @@ $('shX').onclick=()=>{$('sheet').hidden=true};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('sheet').hidden=true;$('help').hidden=true}});
 
 /* ---------- jogo ---------- */
-function startTurn(){idx=0;hist=[];$('who').textContent=names[player];show('s-swipe');render()}
+function startTurn(){idx=0;hist=[];$('who').innerHTML=whoHTML(player);show('s-swipe');render()}
 const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-9-8.8C1.6 8 3.6 4.8 7 4.8c2 0 3.4 1 5 2.8 1.6-1.8 3-2.8 5-2.8 3.4 0 5.4 3.2 4 6.4C19 15.6 12 20 12 20z"/></svg>';
 function posterHTML(f,cls){const fl=f.c===1?'Em cartaz':f.c===2?'Brevemente':'';const bg=f.p?`background-image:url('${IMG}w500${esc(f.p)}')`:'';
   return `<div class="poster ${cls}" style="${bg}">${fl?`<span class="flag">${fl}</span>`:''}<button class="fav" aria-label="Super quero">${HEART}</button><span class="stamp y">Quero</span><span class="stamp n">Não</span><span class="stamp s">Super ♥</span><span class="stamp v">Já vimos</span><div class="tags">${f.g.slice(0,3).map(g=>`<b>${esc(GEN[g])}</b>`).join('')}</div><div class="meta"><span>${esc(f.y)}</span>${f.r!=null?`<span class="rt">★ ${f.r.toFixed(1)}</span>`:''}<span class="dur"></span></div><div class="tt">${esc(f.t)}</div><div class="ds">${esc(f.d)}</div><span class="readmore">Ver detalhes</span><div class="prov"></div></div>`}
@@ -507,11 +543,11 @@ function endTurn(){
   if(player===0){
     decks[1]=shuffle(decks[0].filter(f=>ch[0].get(f.id)!=='v'));player=1;
     if(!decks[1].length)return results();
-    $('handT').textContent='Passa o telemóvel a '+names[1];$('handP').textContent=names[0]+' já escolheu. Sem espreitar!';show('s-hand');
+    $('handAv').innerHTML=avHTML(1);$('handT').textContent='Passa o telemóvel a '+names[1];$('handP').textContent=names[0]+' já escolheu. Sem espreitar!';show('s-hand');
   }else results();
 }
 $('ready').onclick=startTurn;
-function backLast(){if(player===1&&!decks[1].length)player=0;if(!hist.length)return;$('who').textContent=names[player];idx=decks[player].length;show('s-swipe');undo()}
+function backLast(){if(player===1&&!decks[1].length)player=0;if(!hist.length)return;$('who').innerHTML=whoHTML(player);idx=decks[player].length;show('s-swipe');undo()}
 $('handBack').onclick=()=>{player=0;backLast()};$('resBack').onclick=backLast;
 $('bYes').onclick=()=>decide('y');$('bNo').onclick=()=>decide('n');$('bSuper').onclick=()=>decide('s');$('bSeen').onclick=()=>decide('v');$('bUndo').onclick=undo;
 $('bHome').onclick=()=>show('s-setup');
@@ -555,6 +591,45 @@ $('roll').onclick=()=>{if(matches.length)showPick(matches[Math.floor(Math.random
 $('watched').onclick=()=>{if(!picked)return;addSeen(picked);$('watched').textContent='Guardado em "Já vimos"'};
 $('again').onclick=()=>show('s-setup');
 $('home').onclick=()=>show('s-welcome');
+
+/* ---------- fotos com filtros de cinema ---------- */
+const FILTERS=[['orig','Original'],['noir','Noir'],['mudo','Cinema mudo'],['tech','Technicolor'],['block','Blockbuster'],['matrix','Matrix'],['vhs','VHS'],['duna','Duna']];
+let edSlot=1,edBase=null,edF='orig';
+const cl=v=>v<0?0:v>255?255:v;
+function paint(base,dst,f){
+  const W=dst.width,H=dst.height,c=dst.getContext('2d');c.drawImage(base,0,0,W,H);if(f==='orig')return;
+  const im=c.getImageData(0,0,W,H),d=im.data,src=f==='vhs'?new Uint8ClampedArray(d):null,sh=Math.max(2,Math.round(W/110));
+  const vig={noir:.7,mudo:.65,matrix:.6,duna:.45,tech:.25,block:.35,vhs:.3}[f]||0;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const i=(y*W+x)*4;let r=d[i],g=d[i+1],b=d[i+2];const l=.299*r+.587*g+.114*b;
+    if(f==='noir'){r=g=b=(l-128)*1.4+128}
+    else if(f==='mudo'){const R=.393*r+.769*g+.189*b,G=.349*r+.686*g+.168*b,B=.272*r+.534*g+.131*b;const n=(Math.random()-.5)*36;r=(R-128)*.85+128+n;g=(G-128)*.85+128+n;b=(B-128)*.85+128+n}
+    else if(f==='tech'){r=l+(r-l)*1.6;g=l+(g-l)*1.5;b=l+(b-l)*1.4;r=(r-128)*1.12+138;g=(g-128)*1.12+128;b=(b-128)*1.12+120}
+    else if(f==='block'){const t=l/255;r=(r*.85+t*70-(1-t)*10-128)*1.15+128;g=(g*.95+t*25+(1-t)*12-128)*1.15+128;b=(b*.95-t*45+(1-t)*35-128)*1.15+128}
+    else if(f==='matrix'){const v=(l-128)*1.25+128;r=v*.35;g=v*1.08+12;b=v*.42}
+    else if(f==='duna'){const v=(l-128)*1.12+128;r=v*1.12+28;g=v*.8+14;b=v*.42}
+    else if(f==='vhs'){const xs=Math.min(W-1,x+sh),j=(y*W+xs)*4;r=src[j];r=l+(r-l)*.75;g=l+(g-l)*.75;b=l+(b-l)*.75+8;const n=(Math.random()-.5)*20;r+=n;g+=n;b+=n;if(y%3===0){r*=.82;g*=.82;b*=.82}}
+    if(vig){const dx=x/W-.5,dy=y/H-.5,k=1-vig*Math.min(1,(dx*dx+dy*dy)*2.2);r*=k;g*=k;b*=k}
+    d[i]=cl(r);d[i+1]=cl(g);d[i+2]=cl(b);
+  }
+  c.putImageData(im,0,0);
+  if(f==='mudo'){c.strokeStyle='rgba(255,250,235,.35)';c.lineWidth=Math.max(1,W/300);for(let k=0;k<4;k++){const x=Math.random()*W;c.beginPath();c.moveTo(x,0);c.lineTo(x+(Math.random()-.5)*W*.05,H);c.stroke()}}
+}
+function drawEditor(){paint(edBase,$('edC'),edF);$('edF').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===edF))}
+document.querySelectorAll('.avb').forEach(b=>b.onclick=()=>{edSlot=+b.dataset.i;$('photoIn').value='';$('photoIn').click()});
+$('photoIn').onchange=()=>{const file=$('photoIn').files[0];if(!file)return;const img=new Image();const u=URL.createObjectURL(file);
+  img.onload=()=>{const s=Math.min(img.naturalWidth,img.naturalHeight),c=document.createElement('canvas');c.width=c.height=512;
+    c.getContext('2d').drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,512,512);URL.revokeObjectURL(u);
+    edBase=c;edF='orig';
+    $('edF').innerHTML=FILTERS.map(([k,n])=>`<button data-f="${k}" aria-pressed="false"><canvas width="136" height="136"></canvas>${n}</button>`).join('');
+    $('edF').querySelectorAll('button').forEach(b=>{paint(c,b.querySelector('canvas'),b.dataset.f);b.onclick=()=>{edF=b.dataset.f;drawEditor()}});
+    $('edDel').hidden=!photo(edSlot-1);$('ed').hidden=false;drawEditor()};
+  img.onerror=()=>{URL.revokeObjectURL(u);$('startErr').textContent='Não consegui abrir essa foto. Experimenta outra.';$('startErr').hidden=false};
+  img.src=u};
+$('edCancel').onclick=()=>{$('ed').hidden=true};
+$('edOk').onclick=()=>{const o=document.createElement('canvas');o.width=o.height=320;o.getContext('2d').drawImage($('edC'),0,0,320,320);
+  store.set('fad-av'+edSlot,o.toDataURL('image/jpeg',.85));$('ed').hidden=true;setTeam()};
+$('edDel').onclick=()=>{try{localStorage.removeItem('fad-av'+edSlot)}catch(e){}$('ed').hidden=true;setTeam()};
 
 /* ---------- boas-vindas e ajuda ---------- */
 $('goSetup').onclick=()=>show(KEY?'s-setup':'s-key');
