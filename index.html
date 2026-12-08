@@ -233,6 +233,8 @@ body.game{overflow:hidden;overscroll-behavior:none}
 body.game .wrap{height:100vh;height:100dvh;min-height:0;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 body.game .foot{display:none}
 #s-swipe{min-height:0}
+/* o jogo ocupa exatamente a parte visível do ecrã, medida pelo próprio browser */
+#s-swipe.on{position:fixed;left:0;right:0;top:0;height:var(--vh,100vh);max-width:480px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom));z-index:5;display:flex;flex-direction:column;overflow:hidden}
 #s-swipe .deck{flex:1 1 auto;min-height:0;max-height:none;touch-action:none}
 #s-swipe .gtop{margin-bottom:8px}
 #s-swipe .acts{margin-top:12px;gap:14px}
@@ -387,7 +389,7 @@ body.game .foot{display:none}
   <div class="row"><button class="ghost" id="seenBack">Voltar</button></div>
 </section>
 
-<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 2.2</p>
+<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 2.3</p>
 </div>
 
 <!-- DETALHE DO FILME -->
@@ -461,7 +463,9 @@ const dur=m=>m?Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m':'';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const NOTOP=['s-welcome','s-swipe','s-hand','s-load','s-me'];
-const show=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.body.classList.toggle('game',id==='s-swipe');$('top').hidden=NOTOP.includes(id);$('foot').hidden=id==='s-swipe';window.scrollTo(0,0)};
+function fitVH(){const h=window.visualViewport?Math.round(visualViewport.height):innerHeight;document.documentElement.style.setProperty('--vh',h+'px')}
+fitVH();addEventListener('resize',fitVH);if(window.visualViewport)visualViewport.addEventListener('resize',fitVH);addEventListener('orientationchange',()=>setTimeout(fitVH,300));
+const show=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.body.classList.toggle('game',id==='s-swipe');fitVH();$('top').hidden=NOTOP.includes(id);$('foot').hidden=id==='s-swipe';window.scrollTo(0,0)};
 
 const DEFAULT_KEY='d9fff6a8ebc521ac94d1515cb6b16b54';
 let KEY=store.get('fad-key')||DEFAULT_KEY;
