@@ -480,7 +480,7 @@ body.game .foot{display:none}
   <div class="row"><button class="ghost" id="seenBack">Voltar</button></div>
 </section>
 
-<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 4.4</p>
+<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 4.5</p>
 </div>
 
 <!-- DETALHE DO FILME -->
@@ -652,7 +652,7 @@ function drawLock(){
   else if(had)had.disabled=!any;
   else $('lockRow').innerHTML=`<button class="ghost" id="lockSave"${any?'':' disabled'}>${LOCK}Guardar como perfil fixo</button>`;
   const e=$('lockEdit');if(e)e.onclick=()=>{store.set('fad-lock',false);$('lockRow').innerHTML='';drawLock();$('n1').focus()};
-  const s=$('lockSave');if(s)s.onclick=()=>{store.set('fad-names',[$('n1').value.trim(),$('n2').value.trim()]);if(synced())FB.saveProfile({names:[$('n1').value.trim(),$('n2').value.trim()]});store.set('fad-lock',true);drawLock()};
+  const s=$('lockSave');if(s)s.onclick=()=>{store.set('fad-names',[$('n1').value.trim(),$('n2').value.trim()]);if(synced()&&$('n1').value.trim()&&$('n2').value.trim())FB.saveProfile({names:[$('n1').value.trim(),$('n2').value.trim()]});store.set('fad-lock',true);drawLock()};
   const w=$('welC');w.hidden=!L;if(L)w.innerHTML=[0,1].map(i=>`<span class="mini-av">${avHTML(i)}</span>`).join('')+`<span>${esc($('n1').value.trim()||'Pessoa 1')} & ${esc($('n2').value.trim()||'Pessoa 2')}</span>`;
 }
 function mine(){if(mode==='local')return;mode='local';avOver=[null,null];const s=store.get('fad-names')||['',''];$('n1').value=s[0]||'';$('n2').value=s[1]||'';setTeam()}
@@ -1174,7 +1174,7 @@ $('cfNo').onclick=()=>{$('cfm').hidden=true;document.querySelectorAll('.swr').fo
 $('cfm').onclick=e=>{if(e.target.id==='cfm')$('cfNo').click()};
 
 /* ---------- atualizar sozinho para a versão mais recente ---------- */
-const VER='4.4';
+const VER='4.5';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v.v&&v.v!==VER&&!sessionStorage.getItem('fad-up'+v.v)){sessionStorage.setItem('fad-up'+v.v,1);location.replace(BASE+'?v='+encodeURIComponent(v.v)+location.hash)}}).catch(()=>{});
 
 /* ---------- conta Google (Firebase) ---------- */
@@ -1182,13 +1182,13 @@ window.APP={
   films(map){const k='fad-seen:c:'+window._cid;store.set(k,[...map]);if(team==='c:'+window._cid){updSeenBtn();if($('s-seen').classList.contains('on')&&$('rate').hidden&&$('slot').hidden)renderSeen()}},
   myTop(arr){if(window.FB&&FB.user)store.set('fad-top5u:'+FB.user.uid,arr);if($('s-seen').classList.contains('on'))renderShelf()},
   otherTop(arr){store.set('fad-top5o:'+window._cid,arr);if($('s-seen').classList.contains('on'))renderShelf()},
-  profile(p){if(mode!=='local')return;if(p.names){$('n1').value=p.names[0]||'';$('n2').value=p.names[1]||'';store.set('fad-names',p.names);store.set('fad-lock',true)}
+  profile(p){if(mode!=='local')return;if(p.names){if(p.names[0])$('n1').value=p.names[0];if(p.names[1])$('n2').value=p.names[1];store.set('fad-names',[$('n1').value.trim(),$('n2').value.trim()]);if($('n1').value.trim()&&$('n2').value.trim())store.set('fad-lock',true)}
     ['av1','av2'].forEach((k,i)=>{if(k in p){if(p[k])store.set('fad-av'+(i+1),p[k]);else try{localStorage.removeItem('fad-av'+(i+1))}catch(e){}}});avOver=[null,null];setTeam();if(typeof drawMe==='function')try{drawMe()}catch(e){}},
-  state(){setTeam();drawAcc();drawSync();if(window.FB&&FB.members>1&&FB.meIdx===0&&!window._pushedProf){window._pushedProf=1;const pr={names:[$('n1').value.trim(),$('n2').value.trim()]};if(photo(0))pr.av1=photo(0);if(photo(1))pr.av2=photo(1);FB.saveProfile(pr)}if($('s-seen').classList.contains('on')&&$('rate').hidden)renderSeen()},
+  state(){setTeam();drawAcc();drawSync();if(window.FB&&FB.members>1&&FB.meIdx===0&&!window._pushedProf){window._pushedProf=1;const pr={};if($('n1').value.trim()&&$('n2').value.trim())pr.names=[$('n1').value.trim(),$('n2').value.trim()];if(photo(0))pr.av1=photo(0);if(photo(1))pr.av2=photo(1);FB.saveProfile(pr)}if($('s-seen').classList.contains('on')&&$('rate').hidden)renderSeen()},
   firstSync(join){const old=new Map(store.get('fad-seen:'+[names[0],names[1]].map(s=>s.toLowerCase().trim()).sort().join(' & '))||[]);
     for(const [id,v] of old)FB.saveFilm(id,v);
     const mt=getTopObj(meI());if(mt.some(Boolean))FB.saveMyTop(mt);
-    if(join)return;const pr={names:[$('n1').value.trim(),$('n2').value.trim()]};if(photo(0))pr.av1=photo(0);if(photo(1))pr.av2=photo(1);FB.saveProfile(pr)}
+    if(join)return;const pr={};if($('n1').value.trim()&&$('n2').value.trim())pr.names=[$('n1').value.trim(),$('n2').value.trim()];if(photo(0))pr.av1=photo(0);if(photo(1))pr.av2=photo(1);FB.saveProfile(pr)}
 };
 const GICON='<svg viewBox="0 0 24 24" width="20" height="20"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 01-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0012 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 010-4.6V6.6h-4a12 12 0 000 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 001.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9z"/></svg>';
 function drawAcc(){const F=window.FB,box=$('accBox');if(!box)return;
@@ -1203,12 +1203,13 @@ function drawAcc(){const F=window.FB,box=$('accBox');if(!box)return;
     if(st==='nocouple')h+=(window._joinCid?`<p style="margin-top:16px">Foste convidado para uma conta a dois. Junta-te para partilharem a mesma lista.</p><button class="btn wide" id="accJoin" style="margin-top:12px;min-height:54px">Juntar-me</button>`:'')+`<p style="margin-top:18px">Criem a vossa conta a dois (casal, amigos, família). Tudo o que já têm neste telemóvel passa para a conta.</p><button class="${window._joinCid?'ghost':'btn'} wide" id="accNew" style="margin-top:12px;min-height:54px">Criar a conta a dois</button>`;
     else if(st==='invite')h+=`<h3 style="margin-top:18px;font-size:22px">Convida ${esc(names[1]&&names[1]!=='Pessoa 2'?names[1]:'a outra pessoa')}</h3><p class="small">Envia este link. Quando entrar com Google, ficam com a mesma conta.</p><div class="shares" id="accShare"></div><div class="waitbox"><span class="dotp"></span><span>À espera que se junte…</span></div>`;
     else h+=`<p style="margin-top:18px;font-size:18px">Conta a dois: <b>${esc(names[0])} &amp; ${esc(names[1])}</b> ✓</p><p class="small">Nossos filmes, notas, top 5, nomes e fotos ficam guardados e iguais nos dois telemóveis.</p>`;
-    h+=`<button class="linkbtn" id="accOut" style="margin-top:18px">Sair da conta</button>`}
+    h+=`<button class="ghost" id="accDiag" style="margin-top:18px;min-height:44px">Verificar ligação</button><pre id="diagOut" class="small" style="white-space:pre-wrap;margin:10px 0 0;font:13px/1.6 Inter,sans-serif"></pre><button class="linkbtn" id="accOut" style="margin-top:10px">Sair da conta</button>`}
   box.innerHTML=h;
   const b1=$('accIn');if(b1)b1.onclick=async()=>{b1.disabled=true;try{await F.signIn()}catch(e){const er=$('accErr');if(er){er.textContent='Não deu para entrar ('+(e.code||e.message||'erro')+'). Tenta outra vez.';er.hidden=false}}b1.disabled=false};
   const b2=$('accNew');if(b2)b2.onclick=async()=>{b2.disabled=true;try{await F.createCouple([$('n1').value.trim(),$('n2').value.trim()])}catch(e){alertBox('Não consegui criar a conta a dois.')}b2.disabled=false};
   const b3=$('accJoin');if(b3)b3.onclick=async()=>{b3.disabled=true;try{await F.joinCouple(window._joinCid);window._joinCid=null;try{localStorage.removeItem('fad-join')}catch(e){}}catch(e){alertBox('Não consegui juntar-te. O convite pode já ter sido usado.')}b3.disabled=false};
   const b4=$('accOut');if(b4)b4.onclick=()=>F.signOut();
+  const b5=$('accDiag');if(b5)b5.onclick=async()=>{b5.disabled=true;$('diagOut').textContent='A verificar…';try{$('diagOut').textContent=(await F.diag()).join('\n')}catch(e){$('diagOut').textContent='Erro: '+(e.message||e)}b5.disabled=false};
   if($('accShare'))shareHTML('accShare',BASE+'#c'+window._cid,'Junta-te a mim no Filme a2 para termos a nossa lista de filmes:');
 }
 const alertBox=t=>{const e=$('accErr')||$('welErr');if(e){e.textContent=t;e.hidden=false}};
@@ -1264,6 +1265,15 @@ try{
     unsub.push(onSnapshot(doc(db,'profiles',FB.user.uid),s=>{if(s.exists()&&s.data().top5)A().myTop(s.data().top5)},()=>{}));
     unsub.push(onSnapshot(doc(db,'couples',cid,'data','profile'),s=>{if(s.exists())A().profile(s.data())},e=>rep(e)));
     if(first)A().firstSync(first==='join');A().state()}
+  FB.diag=async()=>{const out=[],t=async(n,f)=>{try{await f();out.push('✓ '+n)}catch(e){out.push('✗ '+n+' — '+(e.code||e.message))}};
+    const uid=FB.user&&FB.user.uid;if(!uid)return ['✗ Não tens sessão iniciada'];
+    await t('Ler a tua conta',()=>getDoc(doc(db,'users',uid)));
+    if(window._cid){await t('Ler a conta a dois',()=>getDoc(cref()));
+      await t('Guardar filmes',async()=>{const r=doc(db,'couples',window._cid,'films','_teste');await setDoc(r,{t:'teste'});await deleteDoc(r)});
+      await t('Guardar nomes e fotos',()=>setDoc(doc(db,'couples',window._cid,'data','profile'),{ping:Date.now()},{merge:true}))}
+    else out.push('✗ Ainda não há conta a dois neste telemóvel');
+    await t('Guardar o teu top 5',()=>setDoc(doc(db,'profiles',uid),{ping:Date.now()},{merge:true}));
+    out.push('Pessoas na conta: '+FB.members+' · tu és a pessoa '+(FB.meIdx+1));return out};
   FB.createCouple=async nm=>{const cid=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'[b%56]).join('');
     await setDoc(doc(db,'couples',cid),{members:[FB.user.uid],created:Date.now()});await setDoc(doc(db,'users',FB.user.uid),{cid});FB.members=1;watch(cid,true)};
   FB.joinCouple=async cid=>{await updateDoc(doc(db,'couples',cid),{members:arrayUnion(FB.user.uid)});await setDoc(doc(db,'users',FB.user.uid),{cid});watch(cid,'join')};
