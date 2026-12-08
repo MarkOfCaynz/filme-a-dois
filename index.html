@@ -105,7 +105,13 @@ ol.steps{padding-left:20px;margin:14px 0}ol.steps li{margin:6px 0}
 .meta .rt{color:var(--gold);font-weight:600}
 .poster .tt{font-family:"Playfair Display",serif;font-weight:700;font-size:clamp(28px,8vw,36px);line-height:1.08;margin:4px 0 8px;text-wrap:balance}
 .poster .ds{font-size:14.5px;line-height:1.45;color:rgba(247,230,208,.85);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.readmore{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+.readmore{display:inline-block;align-self:flex-start;margin-top:4px;min-height:36px;padding:0;font-size:14px;font-weight:700;color:#f3d79c;text-decoration:underline;text-underline-offset:3px;background:none;border:0}
+.poster .tt,.poster .meta,.poster .ds,.poster .readmore,.poster .prov{text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 14px rgba(0,0,0,.55)}
+.poster .ds{color:#fbf1e3}
+.poster::before{background:linear-gradient(transparent 32%,rgba(11,6,6,.68) 56%,rgba(11,6,6,.97))!important}
+.mcard a.cov{flex:none;display:block;border-radius:10px;position:relative}.mcard a.cov img{display:block}
+.mcard a.cov::after,.list a.cov::after{content:"TMDB";position:absolute;right:4px;bottom:4px;font-size:9px;font-weight:700;background:rgba(0,0,0,.7);color:#fff;border-radius:4px;padding:1px 4px}
+.list a.cov{flex:none;position:relative;display:block;border-radius:6px}
 .prov{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:rgba(247,230,208,.8);min-height:34px}
 .prov a{display:block;border-radius:9px}.prov img{display:block;width:34px;height:34px;border-radius:9px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.tags b{font-size:12px;font-weight:500;background:rgba(255,255,255,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:99px;padding:4px 10px}
@@ -378,7 +384,7 @@ body.game .foot{display:none}
   <svg class="mheart" id="mHeart" viewBox="0 0 150 130" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a52"/><stop offset="1" stop-color="#9e1515"/></linearGradient><filter id="gl"><feGaussianBlur stdDeviation="8"/></filter></defs><path d="M75 118S18 84 12 50C7 24 26 8 46 8c13 0 22 7 29 18C82 15 91 8 104 8c20 0 39 16 34 42-6 34-63 68-63 68z" fill="#e03a3a" opacity=".45" filter="url(#gl)"/><path d="M75 118S18 84 12 50C7 24 26 8 46 8c13 0 22 7 29 18C82 15 91 8 104 8c20 0 39 16 34 42-6 34-63 68-63 68z" fill="url(#hg)"/><path d="M52 62l16 15 30-32" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g fill="#c9a46a"><path d="M14 16l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M134 92l1.5 4.5 4.5 1.5-4.5 1.5-1.5 4.5-1.5-4.5-4.5-1.5 4.5-1.5z"/></g></svg>
   <h1 id="resT"></h1>
   <p id="resP"></p>
-  <div class="mcard" id="ticket" hidden><img id="pickImg" alt=""><div><div class="k" id="pickK"></div><div class="big" id="pick"></div><div id="pickInfo"></div><button class="btn" id="whereBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>Ver onde ver</button></div></div>
+  <div class="mcard" id="ticket" hidden><a class="cov" id="pickA" target="_blank" rel="noopener" aria-label="Abrir na TMDB"><img id="pickImg" alt=""></a><div><div class="k" id="pickK"></div><div class="big" id="pick"></div><div id="pickInfo"></div><button class="btn" id="whereBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>Ver onde ver</button></div></div>
   <div id="lists" style="width:100%;text-align:left"></div>
   <div class="row"><button class="btn" id="roll">Sortear um</button><button class="ghost" id="watched" hidden>Marcar como visto</button></div>
   <div class="sharebox" id="backBox" hidden><h3 id="backT">Enviar resultado</h3><p id="backP"></p><div class="shares" id="backShare"></div></div>
@@ -394,7 +400,7 @@ body.game .foot{display:none}
   <div class="row"><button class="ghost" id="seenBack">Voltar</button></div>
 </section>
 
-<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 2.5</p>
+<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 2.6</p>
 </div>
 
 <!-- DETALHE DO FILME -->
@@ -408,6 +414,7 @@ body.game .foot{display:none}
     <p id="shD"></p>
     <div class="lbl">Onde ver em Portugal</div>
     <div id="shP"></div>
+    <a class="prow" id="shTmdb" target="_blank" rel="noopener" style="margin-top:14px"><span>Ver página do filme na TMDB</span><em>›</em></a>
   </div>
 </div>
 
@@ -612,7 +619,7 @@ function openSyn(f){
   $('shT').textContent=f.t;$('shM').textContent=[f.y,f.g.map(g=>GEN[g]).join(', ')].filter(Boolean).join(' · ');
   $('shHero').style.backgroundImage=f.b?`url('${IMG}w780${f.b}')`:f.p?`url('${IMG}w500${f.p}')`:'';
   $('shB').innerHTML=f.r!=null?`<b class="tm">TMDB ${f.r.toFixed(1)}</b>`:'';
-  $('shD').textContent=f.d||'';$('shP').innerHTML='<p class="none">A procurar…</p>';$('sheet').hidden=false;$('sheet').scrollTop=0;$('shX').focus();
+  $('shD').textContent=f.d||'';$('shP').innerHTML='<p class="none">A procurar…</p>';$('shTmdb').href=tmdbUrl(f);$('sheet').hidden=false;$('sheet').scrollTop=0;$('shX').focus();
   getDetail(f).then(x=>{if($('shT').textContent!==f.t)return;
     if(x.b)$('shHero').style.backgroundImage=`url('${IMG}w780${x.b}')`;
     if(x.d)$('shD').textContent=x.d;
@@ -631,14 +638,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('sheet').hidden=t
 function startTurn(){idx=0;hist=[];$('who').innerHTML=whoHTML(player);show('s-swipe');render()}
 const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-9-8.8C1.6 8 3.6 4.8 7 4.8c2 0 3.4 1 5 2.8 1.6-1.8 3-2.8 5-2.8 3.4 0 5.4 3.2 4 6.4C19 15.6 12 20 12 20z"/></svg>';
 function posterHTML(f,cls){const fl=f.c===1?'Em cartaz':f.c===2?'Brevemente':'';const bg=f.p?`background-image:url('${IMG}w500${esc(f.p)}')`:'';
-  return `<div class="poster ${cls}" style="${bg}">${fl?`<span class="flag">${fl}</span>`:''}<button class="fav" aria-label="Super quero">${HEART}</button><span class="stamp y">Quero</span><span class="stamp n">Não</span><span class="stamp s">Super ♥</span><span class="stamp v">Já vimos</span><div class="tags">${f.g.slice(0,3).map(g=>`<b>${esc(GEN[g])}</b>`).join('')}</div><div class="meta"><span>${esc(f.y)}</span>${f.r!=null?`<span class="rt">★ ${f.r.toFixed(1)}</span>`:''}<span class="dur"></span></div><div class="tt">${esc(f.t)}</div><div class="ds">${esc(f.d)}</div><span class="readmore">Ver detalhes</span><div class="prov"></div></div>`}
+  return `<div class="poster ${cls}" style="${bg}">${fl?`<span class="flag">${fl}</span>`:''}<button class="fav" aria-label="Super quero">${HEART}</button><span class="stamp y">Quero</span><span class="stamp n">Não</span><span class="stamp s">Super ♥</span><span class="stamp v">Já vimos</span><div class="tags">${f.g.slice(0,3).map(g=>`<b>${esc(GEN[g])}</b>`).join('')}</div><div class="meta"><span>${esc(f.y)}</span>${f.r!=null?`<span class="rt">★ ${f.r.toFixed(1)}</span>`:''}<span class="dur"></span></div><div class="tt">${esc(f.t)}</div><div class="ds">${esc(f.d)}</div><button class="readmore" type="button">Ver sinopse completa</button><div class="prov"></div></div>`}
 function render(){
   const d=decks[player];
   $('count').textContent=Math.min(idx+1,d.length)+' / '+d.length;
   $('prog').style.width=(d.length?(idx+1)/d.length*100:100)+'%';
   $('bUndo').disabled=!hist.length;
   $('deck').innerHTML=(d[idx+1]?posterHTML(d[idx+1],'back'):'')+(d[idx]?posterHTML(d[idx],'front'):'');
-  const top=$('deck').querySelector('.front');if(top){drag(top,d[idx]);fillDetail(top,d[idx]);top.querySelector('.fav').onclick=()=>decide('s')}
+  const top=$('deck').querySelector('.front');if(top){drag(top,d[idx]);fillDetail(top,d[idx]);top.querySelector('.fav').onclick=()=>decide('s');top.querySelector('.readmore').onclick=()=>openSyn(d[idx])}
   if(d[idx+1])getDetail(d[idx+1]);
   if(d[idx+2]&&d[idx+2].p){const im=new Image();im.src=IMG+'w500'+d[idx+2].p}
 }
@@ -700,8 +707,11 @@ function openWait(){
   else post(h.room,{j}).then(r=>{if(!r.ok)throw 0;h.posted=1;store.set('fad-host',h);ready(BASE+'#j'+h.room);sendPhoto(h.room,'a1_',photo(0)).catch(()=>{})}).catch(()=>ready(BASE+'#j='+b64e({...j,r:h.room})));
   $('waitS').textContent='À espera de '+(h.np?'resposta':h.names[1])+'…';show('s-wait');listen(h);
 }
-let es=null;
-async function gotResult(h,c2){if(es){es.close();es=null}try{localStorage.removeItem('fad-host')}catch(e){}
+let es=null,pollT=null;
+function startPolling(h){clearInterval(pollT);pollT=setInterval(async()=>{if(!$('s-wait').classList.contains('on')){clearInterval(pollT);return}try{const x=await pollTopic(h.room);if(x.p2n)gotName(x.p2n);if(x.c2){clearInterval(pollT);gotResult(h,x.c2)}}catch(e){}},4000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('s-wait').classList.contains('on')){const h=store.get('fad-host');if(h)listen(h)}});
+let gotOnce=false;
+async function gotResult(h,c2){if(gotOnce)return;gotOnce=true;clearInterval(pollT);if(es){es.close();es=null}try{localStorage.removeItem('fad-host')}catch(e){}
   let x={};try{x=await pollTopic(h.room)}catch(e){}
   const nm=h.np?applyProfile(x,h.names):h.names;
   buildRemote(h.d,h.f,h.c1,x.c2||c2,nm,'host-done')}
@@ -709,6 +719,7 @@ const gotName=n=>{$('waitS').textContent=n+' criou o perfil e está a escolher�
 async function listen(h){
   if(es)es.close();
   try{const x=await pollTopic(h.room);if(x.c2)return gotResult(h,x.c2);if(x.p2n)gotName(x.p2n)}catch(e){}
+  startPolling(h);
   try{es=new EventSource(NTFY+topic(h.room)+'/sse');es.onmessage=ev=>{try{const m=JSON.parse(ev.data);const x=JSON.parse(m.message);if(x.p2n)gotName(x.p2n);if(x.c2)gotResult(h,x.c2)}catch(e){}}}catch(e){}
 }
 $('waitLocal').onclick=()=>{if(es){es.close();es=null}try{localStorage.removeItem('fad-host')}catch(e){}mode='local';$('handAv').innerHTML=avHTML(1);startTurn()};
@@ -746,7 +757,8 @@ $('meGo').onclick=()=>{const n=$('meN').value.trim();if(!n){$('meErr').textConte
   if(!decks[1].length)results();else startTurn()};
 function guestFinished(){
   const j=window._guest;if(!j)return;const c2=chStr(decks[0],ch[1]);
-  (window._prof||Promise.resolve()).finally(()=>post(j.r,{c2}).catch(()=>{}));
+  const send=async(n=0)=>{try{const r=await post(j.r,{c2});if(!r.ok)throw 0}catch(e){if(n<4)setTimeout(()=>send(n+1),1500*(n+1))}};
+  post(j.r,{c2}).catch(()=>{});(window._prof||Promise.resolve()).finally(()=>send());
   const url=BASE+'#r'+j.r;
   $('backT').textContent='Enviar o resultado a '+j.n[0];
   $('backP').textContent='Se '+j.n[0]+' tiver a app aberta, já vê o resultado. Se não, envia-lhe este link.';
@@ -773,7 +785,7 @@ function drag(el,f){
   el.addEventListener('pointermove',e=>{if(!on)return;dx=e.clientX-x0;dy=e.clientY-y0;el.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/18}deg)`;
     const k=dirOf(),amt=Math.max(Math.abs(dx),Math.abs(dy))/60;['y','n','s','v'].forEach(s=>st(s).style.opacity=s===k?Math.min(1,amt):0)});
   const up=e=>{if(!on)return;on=false;const k=dirOf(),dist=Math.max(Math.abs(dx),Math.abs(dy));
-    if(dist<12&&e&&e.type==='pointerup'&&tgt&&tgt.closest&&tgt.closest('.ds,.readmore,.tt')){el.style.transform='';openSyn(f);return}
+    if(dist<12&&e&&e.type==='pointerup'&&performance.now()-t0<450){el.style.transform='';openSyn(f);return}
     const need=Math.min(70,el.offsetWidth*.18),fast=dist>24&&dist/(performance.now()-t0)>.35;
     if(dist>need||fast)decide(k);else{el.style.transition='transform .2s';el.style.transform='';['y','n','s','v'].forEach(s=>st(s).style.opacity=0)}};
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
@@ -781,10 +793,11 @@ function drag(el,f){
 
 /* ---------- resultado ---------- */
 const thumb=p=>p?`<img src="${IMG}w92${esc(p)}" alt="" loading="lazy">`:'<span class="ph"></span>';
-const li=(f,extra)=>`<li data-id="${f.id}">${thumb(f.p)}<div class="x"><strong>${esc(f.t)}</strong><span>${esc(extra||f.y)}</span></div></li>`;
+const tmdbUrl=f=>'https://www.themoviedb.org/movie/'+encodeURIComponent(f.id)+'?language=pt-PT';
+const li=(f,extra)=>`<li data-id="${f.id}"><a class="cov" href="${esc(tmdbUrl(f))}" target="_blank" rel="noopener" aria-label="Abrir ${esc(f.t)} na TMDB">${thumb(f.p)}</a><div class="x"><strong>${esc(f.t)}</strong><span>${esc(extra||f.y)}</span></div></li>`;
 function showPick(f,auto){picked=f;$('pickK').textContent=auto?'Os dois deram Super ♥':'Esta noite veem';$('pick').textContent=f.t;
   $('pickInfo').textContent=[f.y,f.g.slice(0,2).map(g=>GEN[g]).join(', ')].filter(Boolean).join(' · ');
-  $('pickImg').src=f.p?IMG+'w185'+f.p:'';$('pickImg').hidden=!f.p;$('ticket').hidden=false;$('watched').hidden=false;$('watched').textContent='Marcar como visto'}
+  $('pickImg').src=f.p?IMG+'w185'+f.p:'';$('pickImg').hidden=!f.p;$('pickA').href=tmdbUrl(f);$('ticket').hidden=false;$('watched').hidden=false;$('watched').textContent='Marcar como visto'}
 function results(){
   const base=decks[0],a=ch[0],b=ch[1],want=v=>v==='y'||v==='s',sup=f=>(a.get(f.id)==='s')+(b.get(f.id)==='s');
   const supers=base.filter(f=>sup(f)===2);
@@ -801,7 +814,7 @@ function results(){
   $('lists').innerHTML=h;$('roll').hidden=!matches.length;$('backBox').hidden=true;show('s-res');
   if(mode==='guest')guestFinished();
 }
-$('lists').onclick=e=>{const l=e.target.closest('li[data-id]');if(!l)return;const f=decks[0].find(x=>String(x.id)===l.dataset.id);if(f)openSyn(f)};
+$('lists').onclick=e=>{if(e.target.closest('a'))return;const l=e.target.closest('li[data-id]');if(!l)return;const f=decks[0].find(x=>String(x.id)===l.dataset.id);if(f)openSyn(f)};
 $('whereBtn').onclick=()=>{if(picked)openSyn(picked)};
 $('roll').onclick=()=>{if(matches.length)showPick(matches[Math.floor(Math.random()*matches.length)],false)};
 $('watched').onclick=()=>{if(!picked)return;addSeen(picked);$('watched').textContent='Guardado em "Já vimos"'};
@@ -911,6 +924,10 @@ function renderSeen(){
   $('seenList').innerHTML=list.length?list.map(([id,f])=>`<li>${thumb(f.p)}<div class="x"><strong>${esc(f.t)}</strong><span>${esc(f.y)}</span></div><button class="rm" data-id="${esc(id)}">Tirar</button></li>`).join(''):`<li><div class="x">${q?'Nenhum filme com esse nome.':'Ainda não marcaram nenhum. No jogo, carreguem em "Já vimos" num filme para o pôr aqui.'}</div></li>`;
 }
 $('seenList').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;delSeen(b.dataset.id);renderSeen()};
+
+/* ---------- atualizar sozinho para a versão mais recente ---------- */
+const VER='2.6';
+fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v.v&&v.v!==VER&&!sessionStorage.getItem('fad-up'+v.v)){sessionStorage.setItem('fad-up'+v.v,1);location.replace(BASE+'?v='+encodeURIComponent(v.v)+location.hash)}}).catch(()=>{});
 
 /* ---------- arranque ---------- */
 setTeam();drawChips();show('s-welcome');
