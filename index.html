@@ -19,6 +19,7 @@
 :root{--bg:#0b0606;--bg2:#160b0b;--prim:#5b0a0a;--red:#e03a3a;--red2:#a81d1d;--cream:#f7e6d0;--gold:#c9a46a;--soft:#b49e92;--line:rgba(201,164,106,.22);--card:rgba(255,255,255,.04)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{min-height:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;color:var(--cream);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;background:var(--bg)}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(90% 50% at 50% 0,rgba(91,10,10,.55),transparent 70%),radial-gradient(80% 40% at 50% 105%,rgba(91,10,10,.45),transparent 70%)}
 h1,h2,h3,.big{font-family:"Playfair Display",Georgia,serif;font-weight:700;line-height:1.12;margin:0}
@@ -227,6 +228,17 @@ ol.steps{padding-left:20px;margin:14px 0}ol.steps li{margin:6px 0}
 .welc[hidden]{display:none}
 .welc .mini-av{width:34px;height:34px;margin:0;font-size:16px}.welc .mini-av+.mini-av{margin:0 10px 0 -8px}
 .me{width:220px;margin:28px auto 0}
+/* jogo cabe sempre no ecrã (Android/iPhone, com ou sem barras do browser) */
+body.game{overflow:hidden;overscroll-behavior:none}
+body.game .wrap{height:100vh;height:100dvh;min-height:0;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+body.game .foot{display:none}
+#s-swipe{min-height:0}
+#s-swipe .deck{flex:1 1 auto;min-height:0;max-height:none;touch-action:none}
+#s-swipe .gtop{margin-bottom:8px}
+#s-swipe .acts{margin-top:12px;gap:14px}
+#s-swipe .pbar{margin-top:10px}
+.poster .tt{font-size:clamp(24px,min(8vw,4.6dvh),36px)}
+@media (max-height:700px){.poster .ds{-webkit-line-clamp:2}.tags{display:none}.round{width:54px;height:54px;min-height:54px}.round.super{width:60px;height:60px;min-height:60px}}
 /* cortinas */
 .curtain{position:fixed;inset:0;z-index:80;pointer-events:none;display:flex}
 .curtain .c{flex:1;height:100%;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 22%,transparent 80%,rgba(0,0,0,.6)),repeating-linear-gradient(90deg,#3a0606 0,#6e0f0f 15px,#8f1717 26px,#6e0f0f 37px,#3a0606 50px);transition:transform .85s cubic-bezier(.7,0,.3,1)}
@@ -375,7 +387,7 @@ ol.steps{padding-left:20px;margin:14px 0}ol.steps li{margin:6px 0}
   <div class="row"><button class="ghost" id="seenBack">Voltar</button></div>
 </section>
 
-<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 2.1</p>
+<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 2.2</p>
 </div>
 
 <!-- DETALHE DO FILME -->
@@ -449,7 +461,7 @@ const dur=m=>m?Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m':'';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const NOTOP=['s-welcome','s-swipe','s-hand','s-load','s-me'];
-const show=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$('top').hidden=NOTOP.includes(id);$('foot').hidden=id==='s-swipe';window.scrollTo(0,0)};
+const show=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.body.classList.toggle('game',id==='s-swipe');$('top').hidden=NOTOP.includes(id);$('foot').hidden=id==='s-swipe';window.scrollTo(0,0)};
 
 const DEFAULT_KEY='d9fff6a8ebc521ac94d1515cb6b16b54';
 let KEY=store.get('fad-key')||DEFAULT_KEY;
@@ -743,14 +755,15 @@ $('gmLeave').onclick=()=>{gm(false);mine();show('s-setup')};
 $('gmenu').onclick=e=>{if(e.target.id==='gmenu')gm(false)};
 document.addEventListener('keydown',e=>{if(!$('s-swipe').classList.contains('on')||!$('sheet').hidden||!$('gmenu').hidden)return;const k={ArrowRight:'y',ArrowLeft:'n',ArrowUp:'s',ArrowDown:'v'}[e.key];if(k){e.preventDefault();decide(k)}if(e.key==='Backspace')undo()});
 function drag(el,f){
-  let x0=0,y0=0,dx=0,dy=0,on=false,tgt=null;const st=k=>el.querySelector('.stamp.'+k);
+  let x0=0,y0=0,dx=0,dy=0,on=false,tgt=null,t0=0;const st=k=>el.querySelector('.stamp.'+k);
   const dirOf=()=>Math.abs(dx)>Math.abs(dy)?(dx>0?'y':'n'):(dy<0?'s':'v');
-  el.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('a,button'))return;tgt=e.target;on=true;x0=e.clientX;y0=e.clientY;dx=dy=0;el.setPointerCapture(e.pointerId);el.style.transition='none'});
+  el.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('a,button'))return;tgt=e.target;on=true;t0=performance.now();x0=e.clientX;y0=e.clientY;dx=dy=0;el.setPointerCapture(e.pointerId);el.style.transition='none'});
   el.addEventListener('pointermove',e=>{if(!on)return;dx=e.clientX-x0;dy=e.clientY-y0;el.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/18}deg)`;
-    const k=dirOf(),amt=Math.max(Math.abs(dx),Math.abs(dy))/110;['y','n','s','v'].forEach(s=>st(s).style.opacity=s===k?Math.min(1,amt):0)});
+    const k=dirOf(),amt=Math.max(Math.abs(dx),Math.abs(dy))/60;['y','n','s','v'].forEach(s=>st(s).style.opacity=s===k?Math.min(1,amt):0)});
   const up=e=>{if(!on)return;on=false;const k=dirOf(),dist=Math.max(Math.abs(dx),Math.abs(dy));
     if(dist<12&&e&&e.type==='pointerup'&&tgt&&tgt.closest&&tgt.closest('.ds,.readmore,.tt')){el.style.transform='';openSyn(f);return}
-    if(dist>100)decide(k);else{el.style.transition='transform .2s';el.style.transform='';['y','n','s','v'].forEach(s=>st(s).style.opacity=0)}};
+    const need=Math.min(70,el.offsetWidth*.18),fast=dist>24&&dist/(performance.now()-t0)>.35;
+    if(dist>need||fast)decide(k);else{el.style.transition='transform .2s';el.style.transform='';['y','n','s','v'].forEach(s=>st(s).style.opacity=0)}};
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
 }
 
