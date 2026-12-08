@@ -323,6 +323,14 @@ body.game .foot{display:none}
 .wempty{font-size:13.5px;color:var(--soft);padding:10px 0}
 .zoomr{display:flex;align-items:center;gap:12px;margin:10px auto 0;max-width:300px;color:var(--soft)}
 .zoomr input{flex:1;accent-color:var(--red);height:28px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.stat{padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.stat b{display:block;font-family:"Playfair Display",serif;font-size:26px;line-height:1.1;color:var(--cream)}
+.stat span{font-size:12.5px;color:var(--soft)}
+.stat.w{grid-column:1/-1}
+.bars{margin-top:8px;display:grid;gap:6px}
+.bars div{display:grid;grid-template-columns:92px 1fr 28px;align-items:center;gap:8px;font-size:12.5px;color:var(--soft)}
+.bars i{display:block;height:8px;border-radius:9px;background:linear-gradient(90deg,var(--red),#ff7a6e)}
 /* cortinas */
 .curtain{position:fixed;inset:0;z-index:80;pointer-events:none;display:flex}
 .curtain .c{flex:1;height:100%;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 22%,transparent 80%,rgba(0,0,0,.6)),repeating-linear-gradient(90deg,#3a0606 0,#6e0f0f 15px,#8f1717 26px,#6e0f0f 37px,#3a0606 50px);transition:transform .85s cubic-bezier(.7,0,.3,1)}
@@ -467,12 +475,22 @@ body.game .foot{display:none}
   <svg class="mheart" id="mHeart" viewBox="0 0 150 130" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a52"/><stop offset="1" stop-color="#9e1515"/></linearGradient><filter id="gl"><feGaussianBlur stdDeviation="8"/></filter></defs><path d="M75 118S18 84 12 50C7 24 26 8 46 8c13 0 22 7 29 18C82 15 91 8 104 8c20 0 39 16 34 42-6 34-63 68-63 68z" fill="#e03a3a" opacity=".45" filter="url(#gl)"/><path d="M75 118S18 84 12 50C7 24 26 8 46 8c13 0 22 7 29 18C82 15 91 8 104 8c20 0 39 16 34 42-6 34-63 68-63 68z" fill="url(#hg)"/><path d="M52 62l16 15 30-32" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g fill="#c9a46a"><path d="M14 16l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M134 92l1.5 4.5 4.5 1.5-4.5 1.5-1.5 4.5-1.5-4.5-4.5-1.5 4.5-1.5z"/></g></svg>
   <h1 id="resT"></h1>
   <p id="resP"></p>
-  <div class="mcard" id="ticket" hidden><a class="cov" id="pickA" target="_blank" rel="noopener" aria-label="Abrir na TMDB"><img id="pickImg" alt=""></a><div><div class="k" id="pickK"></div><div class="big" id="pick"></div><div id="pickInfo"></div><button class="btn" id="whereBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>Ver onde ver</button><button class="ghost" id="watched" style="min-height:42px;font-size:14px;padding:0 14px;margin:10px 0 0 6px">Já vimos</button></div></div>
+  <div class="mcard" id="ticket" hidden><a class="cov" id="pickA" target="_blank" rel="noopener" aria-label="Abrir na TMDB"><img id="pickImg" alt=""></a><div><div class="k" id="pickK"></div><div class="big" id="pick"></div><div id="pickInfo"></div><button class="btn" id="whereBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>Ver onde ver</button><button class="ghost" id="watched" style="min-height:42px;font-size:14px;padding:0 14px;margin:10px 0 0 6px">Já vimos</button><button class="ghost" id="storyBtn" style="min-height:42px;font-size:14px;padding:0 14px;margin:10px 0 0 6px">Partilhar</button></div></div>
   <div id="lists" style="width:100%;text-align:left"></div>
   <div class="row"><button class="btn" id="roll">Sortear um</button></div>
   <div class="sharebox" id="backBox" hidden><h3 id="backT">Enviar resultado</h3><p id="backP"></p><div class="shares" id="backShare"></div></div>
   <div class="row" style="margin-top:10px"><button class="ghost" id="again">Jogar outra vez</button></div>
   <button class="linkbtn" id="resBack" style="margin-top:6px">Voltar à última escolha</button>
+</section>
+
+<!-- HISTÓRICO -->
+<section class="screen" id="s-hist">
+  <h1 style="font-size:36px">As nossas sessões</h1>
+  <p class="small" id="hTeam" style="margin:6px 0 0"></p>
+  <div class="stats" id="hStats"></div>
+  <div class="lbl" style="margin-top:22px">Histórico</div>
+  <ul class="list" id="hList"></ul>
+  <div class="row"><button class="ghost" id="hBack">Voltar</button></div>
 </section>
 
 <!-- JÁ VIMOS -->
@@ -489,6 +507,7 @@ body.game .foot{display:none}
   </div>
   <div class="wantbox" id="wantBox"><div class="lbl" style="display:flex;justify-content:space-between;align-items:baseline">Queremos ver<span class="small" id="wantN"></span></div><div class="wantrow" id="wantRow"></div></div>
   <input id="seenQ" type="search" placeholder="Procurar filme">
+  <button class="ghost wide" id="openHist" style="margin-top:12px;min-height:48px">As nossas sessões e estatísticas</button>
   <button class="btn wide" id="addFilm" style="margin-top:12px;min-height:50px;display:flex;align-items:center;justify-content:center;gap:8px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Adicionar filme</button>
   <div class="chips" id="seenF" style="margin-top:10px"></div>
   <div class="seg" id="seenS" style="margin-top:10px"></div>
@@ -497,7 +516,7 @@ body.game .foot{display:none}
   <div class="row"><button class="ghost" id="seenBack">Voltar</button></div>
 </section>
 
-<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 5.2</p>
+<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 5.3</p>
 </div>
 
 <!-- DETALHE DO FILME -->
@@ -669,6 +688,56 @@ const synced=()=>!!(window._cid&&window.FB&&FB.ok&&mode==='local');
 function seenMap(){return new Map(store.get('fad-seen:'+team)||[])}
 function saveSeenMap(m){const k='fad-seen:'+team;if(synced()&&team==='c:'+window._cid){const prev=new Map(store.get(k)||[]);for(const [id,v] of m){if(JSON.stringify(prev.get(id))!==JSON.stringify(v))FB.saveFilm(id,v)}for(const id of prev.keys())if(!m.has(id))FB.delFilm(id)}store.set(k,[...m]);updSeenBtn()}
 function addSeen(f){const m=seenMap(),o=m.get(String(f.id))||{};m.set(String(f.id),{...o,t:f.t,y:f.y,p:f.p,g:f.g||o.g||[],at:o.at||Date.now()});saveSeenMap(m);delWant(f.id)}
+/* histórico de sessões */
+let curSess=null;
+function histMap(){return store.get('fad-hist:'+team)||[]}
+function histSave(l){store.set('fad-hist:'+team,l.slice(-200));if(synced()&&team==='c:'+window._cid&&FB.saveHist&&curSess){const it=l.find(x=>x.id===curSess);if(it)FB.saveHist(it)}}
+function histStart(n,m){curSess=String(Date.now());const l=histMap();l.push({id:curSess,at:Date.now(),n,m,mode:mode==='local'?'local':'distancia',who:[names[0],names[1]]});histSave(l)}
+function histPick(f){if(!curSess)return;const l=histMap(),it=l.find(x=>x.id===curSess);if(!it)return;it.pick={id:f.id,t:f.t,y:f.y||'',p:f.p||'',g:f.g||[]};histSave(l)}
+function renderHist(){const l=histMap().slice().reverse(),seen=[...seenMap().values()];
+  $('hTeam').textContent=names[0]+' & '+names[1];
+  const picks=l.filter(x=>x.pick),gc={};picks.forEach(x=>(x.pick.g||[]).forEach(g=>gc[g]=(gc[g]||0)+1));seen.forEach(f=>(f.g||[]).forEach(g=>gc[g]=(gc[g]||0)+1));
+  const topG=Object.entries(gc).sort((a,b)=>b[1]-a[1]).slice(0,5),mx=topG.length?topG[0][1]:1;
+  const r1=seen.filter(f=>f.n1),r2=seen.filter(f=>f.n2),av=a=>a.length?(a.reduce((s,f)=>s+(f.n1||0),0)/a.length):0,av2=a=>a.length?(a.reduce((s,f)=>s+(f.n2||0),0)/a.length):0;
+  const a1=av(r1),a2=av2(r2);const both=seen.filter(f=>f.n1&&f.n2),agree=both.filter(f=>Math.abs(f.n1-f.n2)<=1).length;
+  const tot=l.length,mt=l.reduce((s,x)=>s+(x.m||0),0);
+  $('hStats').innerHTML=`<div class="stat"><b>${tot}</b><span>${tot===1?'sessão':'sessões'} de escolha</span></div><div class="stat"><b>${seen.length}</b><span>filmes vistos</span></div>`+
+   `<div class="stat"><b>${tot?Math.round(mt/tot*10)/10:0}</b><span>matches por sessão</span></div><div class="stat"><b>${both.length?Math.round(agree/both.length*100)+'%':'–'}</b><span>vezes em que dão notas parecidas</span></div>`+
+   (a1||a2?`<div class="stat w"><span>Quem dá notas mais altas</span><b style="font-size:20px;margin-top:4px">${a1>=a2?esc(names[0]):esc(names[1])} <span style="font-size:13px">(${fmtN(Math.round(Math.max(a1,a2)*10)/10)} de média, contra ${fmtN(Math.round(Math.min(a1,a2)*10)/10)})</span></b></div>`:'')+
+   (topG.length?`<div class="stat w"><span>Géneros de que mais gostam</span><div class="bars">${topG.map(([g,c])=>`<div><span>${esc(GEN[g]||g)}</span><i style="width:${Math.max(8,c/mx*100)}%"></i><span>${c}</span></div>`).join('')}</div></div>`:'');
+  $('hList').innerHTML=l.length?l.map(x=>{const d=new Date(x.at),ds=d.toLocaleDateString('pt-PT',{day:'numeric',month:'short'})+' · '+d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
+    return `<li>${x.pick&&x.pick.p?`<img src="${IMG}w92${esc(x.pick.p)}" alt="">`:'<span class="ph"></span>'}<div class="x"><strong>${x.pick?esc(x.pick.t):(x.m?x.m+(x.m===1?' match':' matches'):'Sem match')}</strong><span>${esc(ds)}${x.mode==='distancia'?' · à distância':''}${x.pick&&x.m>1?' · '+x.m+' matches':''}</span></div></li>`}).join(''):'<li><div class="x">Ainda não há sessões. Joguem uma e aparece aqui.</div></li>'}
+$('openHist').onclick=()=>{renderHist();show('s-hist')};$('hBack').onclick=()=>{renderSeen();show('s-seen')};
+
+/* partilhar nos Stories */
+async function makeStory(f){const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  try{await document.fonts.load('italic 800 80px "Playfair Display"');await document.fonts.load('700 60px "Playfair Display"');await document.fonts.load('600 40px Inter')}catch(e){}
+  let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#3a0a0c');g.addColorStop(.55,'#160808');g.addColorStop(1,'#0b0606');x.fillStyle=g;x.fillRect(0,0,W,H);
+  g=x.createRadialGradient(W/2,560,50,W/2,560,760);g.addColorStop(0,'rgba(224,58,58,.35)');g.addColorStop(1,'rgba(224,58,58,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  const load=src=>new Promise(r=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
+  x.textAlign='center';x.fillStyle='#c9a46a';x.font='600 40px Inter, sans-serif';x.fillText('ESTA NOITE VEMOS',W/2,190);
+  const pw=640,ph=960,px=(W-pw)/2,py=250;
+  const im=f.p?await load(IMG+'w780'+f.p):null;
+  x.save();x.shadowColor='rgba(0,0,0,.7)';x.shadowBlur=60;x.shadowOffsetY=30;x.beginPath();x.roundRect(px,py,pw,ph,28);x.fillStyle='#1d1010';x.fill();x.restore();
+  if(im){x.save();x.beginPath();x.roundRect(px,py,pw,ph,28);x.clip();x.drawImage(im,px,py,pw,ph);x.restore()}
+  x.strokeStyle='rgba(201,164,106,.7)';x.lineWidth=3;x.beginPath();x.roundRect(px,py,pw,ph,28);x.stroke();
+  x.fillStyle='#f7e6d0';x.font='700 76px "Playfair Display", serif';
+  const words=f.t.split(' '),lines=[];let ln='';for(const w of words){const t=ln?ln+' '+w:w;if(x.measureText(t).width>W-160&&ln){lines.push(ln);ln=w}else ln=t}lines.push(ln);
+  let ty=py+ph+120;lines.slice(0,2).forEach(l=>{x.fillText(l,W/2,ty);ty+=86});
+  x.fillStyle='#b49e92';x.font='500 38px Inter, sans-serif';x.fillText([f.y,(f.g||[]).slice(0,2).map(k=>GEN[k]).filter(Boolean).join(' · ')].filter(Boolean).join(' · '),W/2,ty+6);
+  const av=[photo(0),photo(1)];const ay=H-330;for(let i=0;i<2;i++){const cx=W/2+(i?60:-60),r=70;x.save();x.beginPath();x.arc(cx,ay,r,0,7);x.fillStyle='#2a1212';x.fill();x.lineWidth=6;x.strokeStyle='#e03a3a';x.stroke();x.clip();
+    if(av[i]){const a=await load(av[i]);if(a)x.drawImage(a,cx-r,ay-r,r*2,r*2)}else{x.fillStyle='#f7e6d0';x.font='700 64px "Playfair Display", serif';x.fillText((names[i]||'?').charAt(0).toUpperCase(),cx,ay+22)}x.restore()}
+  x.fillStyle='#f7e6d0';x.font='600 42px Inter, sans-serif';x.fillText(names[0]+' & '+names[1],W/2,ay+130);
+  x.font='italic 800 64px "Playfair Display", serif';const wd=x.measureText('Filme a').width;x.textAlign='left';x.fillStyle='#e8c879';x.fillText('Filme a',W/2-wd/2-24,H-70);x.fillStyle='#e03a3a';x.font='italic 800 84px "Playfair Display", serif';x.fillText('2',W/2+wd/2-24,H-70);
+  return await new Promise(r=>c.toBlob(r,'image/png'))}
+$('storyBtn').onclick=async()=>{if(!picked)return;const b=$('storyBtn');b.disabled=true;b.textContent='A criar…';
+  const cap=`Noite de cinema decidida 🍿 Esta noite vemos ${picked.t}${picked.y?' ('+picked.y+')':''}. Escolhido a dois no Filme a2.`;
+  try{const blob=await makeStory(picked);const file=new File([blob],'filme-a2.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:cap}).catch(()=>{})}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='filme-a2.png';a.click();try{await navigator.clipboard.writeText(cap)}catch(e){}toast('Imagem guardada. A legenda foi copiada.')}}
+  catch(e){toast('Não consegui criar a imagem.',true)}
+  b.disabled=false;b.textContent='Partilhar'};
+
 /* Queremos ver: matches que ainda não viram */
 function wantMap(){return new Map(store.get('fad-want:'+team)||[])}
 function saveWantMap(m){const k='fad-want:'+team;if(synced()&&team==='c:'+window._cid&&FB.saveWant){const prev=new Map(store.get(k)||[]);for(const [id,v] of m){if(!prev.has(id))FB.saveWant(id,v)}for(const id of prev.keys())if(!m.has(id))FB.delWant(id)}store.set(k,[...m])}
@@ -982,7 +1051,7 @@ function drag(el,f){
 const thumb=p=>p?`<img src="${IMG}w92${esc(p)}" alt="" loading="lazy">`:'<span class="ph"></span>';
 const tmdbUrl=f=>'https://www.themoviedb.org/movie/'+encodeURIComponent(f.id)+'?language=pt-PT';
 const li=(f,extra)=>`<li data-id="${f.id}"><a class="cov" href="${esc(tmdbUrl(f))}" target="_blank" rel="noopener" aria-label="Abrir ${esc(f.t)} na TMDB">${thumb(f.p)}</a><div class="x"><strong>${esc(f.t)}</strong><span>${esc(extra||f.y)}</span></div></li>`;
-function showPick(f,auto){picked=f;$('pickK').textContent=auto?'Os dois deram Super ♥':'Esta noite veem';$('pick').textContent=f.t;
+function showPick(f,auto){picked=f;histPick(f);$('pickK').textContent=auto?'Os dois deram Super ♥':'Esta noite veem';$('pick').textContent=f.t;
   $('pickInfo').textContent=[f.y,f.g.slice(0,2).map(g=>GEN[g]).join(', ')].filter(Boolean).join(' · ');
   $('pickImg').src=f.p?IMG+'w185'+f.p:'';$('pickImg').hidden=!f.p;$('pickA').href=tmdbUrl(f);$('ticket').hidden=false;$('watched').hidden=false;$('watched').textContent='Já vimos'}
 function results(){
@@ -990,6 +1059,7 @@ function results(){
   const supers=base.filter(f=>sup(f)===2);
   matches=base.filter(f=>want(a.get(f.id))&&want(b.get(f.id))).sort((x,y)=>sup(y)-sup(x));
   if(mode==='local'||mode==='host-done')matches.forEach(addWant);
+  histStart(base.length,matches.length);
   $('ticket').hidden=true;$('watched').hidden=true;picked=null;let h='';
   $('mHeart').style.display=supers.length||matches.length?'':'none';
   if(supers.length){$('resT').textContent='Match!';$('resP').textContent=supers.length>1?`Os dois deram Super ♥ a ${supers.length} filmes. Escolhemos um.`:'Os dois deram Super ♥ ao mesmo filme!';showPick(mode==='local'?supers[Math.floor(Math.random()*supers.length)]:supers[0],true)}
@@ -1258,11 +1328,12 @@ $('cfNo').onclick=()=>{$('cfm').hidden=true;document.querySelectorAll('.swr').fo
 $('cfm').onclick=e=>{if(e.target.id==='cfm')$('cfNo').click()};
 
 /* ---------- atualizar sozinho para a versão mais recente ---------- */
-const VER='5.2';
+const VER='5.3';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v.v&&v.v!==VER&&!sessionStorage.getItem('fad-up'+v.v)){sessionStorage.setItem('fad-up'+v.v,1);location.replace(BASE+'?v='+encodeURIComponent(v.v)+location.hash)}}).catch(()=>{});
 
 /* ---------- conta Google (Firebase) ---------- */
 window.APP={
+  hist(l){store.set('fad-hist:c:'+window._cid,l.slice(-200));if($('s-hist').classList.contains('on'))renderHist()},
   want(map){store.set('fad-want:c:'+window._cid,[...map]);if(team==='c:'+window._cid&&$('s-seen').classList.contains('on'))renderWant()},
   films(map){const k='fad-seen:c:'+window._cid;store.set(k,[...map]);if(team==='c:'+window._cid){updSeenBtn();if($('s-seen').classList.contains('on')&&$('rate').hidden&&$('slot').hidden)renderSeen()}},
   myTop(arr){if(window.FB&&FB.user)store.set('fad-top5u:'+FB.user.uid,arr);if($('s-seen').classList.contains('on'))renderShelf()},
@@ -1342,6 +1413,7 @@ try{
   FB.saveFilm=(id,v)=>setDoc(doc(db,'couples',window._cid,'films',String(id)),clean({...v,up:Date.now()})).catch(e=>rep(e));
   FB.delFilm=id=>deleteDoc(doc(db,'couples',window._cid,'films',String(id))).catch(()=>{});
   FB.saveWant=(id,v)=>setDoc(doc(db,'couples',window._cid,'want',String(id)),clean({...v,up:Date.now()})).catch(e=>rep(e));
+  FB.saveHist=it=>setDoc(doc(db,'couples',window._cid,'history',String(it.id)),clean(it)).catch(e=>rep(e));
   FB.delWant=id=>deleteDoc(doc(db,'couples',window._cid,'want',String(id))).catch(()=>{});
   const rep=e=>{if(window.toast)window.toast(e&&e.code==='permission-denied'?'A conta não deixou guardar (permissões). Confirma que as regras do Firestore foram publicadas.':'Não consegui guardar na conta: '+((e&&(e.code||e.message))||'erro'),true)};
   FB.saveMyTop=(arr,strict)=>{const pr=setDoc(doc(db,'profiles',FB.user.uid),{top5:arr.map(x=>x||null),name:(FB.user.displayName||'')},{merge:true});return strict?pr:pr.catch(rep)};
@@ -1350,6 +1422,7 @@ try{
   function watch(cid,first){stop();window._cid=cid;
     unsub.push(onSnapshot(cref(),s=>{const d=s.data()||{};FB.members=(d.members||[]).length;FB.meIdx=Math.max(0,(d.members||[]).indexOf(FB.user&&FB.user.uid));
       const o=(d.members||[]).find(x=>x!==FB.user.uid);if(o&&o!==otherUid){otherUid=o;if(otherUnsub)otherUnsub();otherUnsub=onSnapshot(doc(db,'profiles',o),p=>{A().otherTop(p.exists()&&p.data().top5||[])},e=>rep(e));unsub.push(()=>{otherUnsub&&otherUnsub();otherUnsub=null;otherUid=null})}A().state()},()=>{}));
+    unsub.push(onSnapshot(collection(db,'couples',cid,'history'),s=>{const l=[];s.forEach(d=>l.push(d.data()));l.sort((a,b)=>a.at-b.at);A().hist(l)},()=>{}));
     unsub.push(onSnapshot(collection(db,'couples',cid,'want'),s=>{const m=new Map();s.forEach(d=>{const v=d.data();delete v.up;m.set(d.id,v)});A().want(m)},()=>{}));
     unsub.push(onSnapshot(collection(db,'couples',cid,'films'),s=>{const m=new Map();s.forEach(d=>{const v=d.data();delete v.up;m.set(d.id,v)});A().films(m)},()=>{}));
     unsub.push(onSnapshot(doc(db,'profiles',FB.user.uid),s=>{if(s.exists()&&s.data().top5)A().myTop(s.data().top5)},()=>{}));
