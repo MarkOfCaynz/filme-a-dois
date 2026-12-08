@@ -302,6 +302,12 @@ body.game .foot{display:none}
 .swm{flex:0 0 100%;display:flex;align-items:center;gap:14px;padding:10px 0;scroll-snap-align:start;min-height:64px}
 .swdel{flex:0 0 84px;scroll-snap-align:end;min-height:64px;border-radius:12px;margin-left:8px;background:linear-gradient(180deg,#ef4b45,#a81d1d);color:#fff;display:grid;place-items:center;padding:0}
 .swdel svg{width:24px;height:24px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;max-width:92vw;padding:12px 18px;border-radius:14px;background:#1f1414;border:1px solid var(--line);color:var(--cream);font-size:14.5px;box-shadow:0 12px 30px rgba(0,0,0,.6);text-align:center}
+.toast.err{border-color:rgba(255,120,110,.6);color:#ffb3ab}
+.toast[hidden]{display:none}
+.syncst{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--soft);margin-top:6px}
+.syncst .dot{width:8px;height:8px;border-radius:50%;background:#7d6a64}.syncst .dot.on{background:#5fd38d;box-shadow:0 0 8px #5fd38d}
+.syncst button{min-height:32px;padding:0 8px;font-size:13px;color:var(--gold);text-decoration:underline}
 /* cortinas */
 .curtain{position:fixed;inset:0;z-index:80;pointer-events:none;display:flex}
 .curtain .c{flex:1;height:100%;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 22%,transparent 80%,rgba(0,0,0,.6)),repeating-linear-gradient(90deg,#3a0606 0,#6e0f0f 15px,#8f1717 26px,#6e0f0f 37px,#3a0606 50px);transition:transform .85s cubic-bezier(.7,0,.3,1)}
@@ -457,11 +463,13 @@ body.game .foot{display:none}
 <section class="screen" id="s-seen">
   <h1 style="font-size:36px">Nossos filmes</h1>
   <p id="seenTeam" class="small" style="margin:6px 0 0"></p>
+  <div class="syncst" id="syncSt"></div>
   <div class="vstore">
     <div class="chips" id="topTabs" style="justify-content:center;margin:-4px 0 14px"></div>
     <div class="neon" id="neonT">O meu top 5</div>
     <div class="shelf" id="shelf"></div>
     <div class="plank"><div class="tags5"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></div>
+    <div style="text-align:center;padding:12px 0 14px"><button class="ghost" id="topSave" hidden style="min-height:42px;font-size:14px">Guardar o meu top 5</button><span class="small" id="topNote"></span></div>
   </div>
   <input id="seenQ" type="search" placeholder="Procurar filme">
   <button class="btn wide" id="addFilm" style="margin-top:12px;min-height:50px;display:flex;align-items:center;justify-content:center;gap:8px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Adicionar filme</button>
@@ -472,7 +480,7 @@ body.game .foot{display:none}
   <div class="row"><button class="ghost" id="seenBack">Voltar</button></div>
 </section>
 
-<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 4.3</p>
+<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 4.4</p>
 </div>
 
 <!-- DETALHE DO FILME -->
@@ -575,6 +583,7 @@ body.game .foot{display:none}
   <button class="btn wide" id="helpX" style="margin-top:20px">Percebi</button>
 </div></div>
 
+<div class="toast" id="toast" role="status" hidden></div>
 <div class="curtain" id="curtain" aria-hidden="true"><div class="c l"></div><div class="c r"></div><div class="marq"><div><img src="logo.png" alt=""><span>A sessão vai começar</span><small id="curP">A escolher os filmes</small></div></div></div>
 
 <script>
@@ -1040,6 +1049,11 @@ const fmtN=v=>v?(Number.isInteger(v)?String(v):v.toFixed(1)):'';
 const SF={all:['Todos',()=>true],fav:['★ Favoritos',f=>f.fav],n7:['Nota 7 a 10',f=>nota(f)>=7],n4:['4 a 6',f=>nota(f)>=4&&nota(f)<7],n1:['1 a 3',f=>nota(f)>=1&&nota(f)<4],none:['Sem nota',f=>!nota(f)]};
 const SS={rec:['Recentes',(a,b)=>(b[1].at||0)-(a[1].at||0)],nota:['Melhor nota',(a,b)=>nota(b[1])-nota(a[1])||(b[1].fav?1:0)-(a[1].fav?1:0)],az:['A–Z',(a,b)=>a[1].t.localeCompare(b[1].t,'pt')]};
 let sf='all',ss='rec';
+let toastT=null;function toast(t,err){const e=$('toast');e.textContent=t;e.classList.toggle('err',!!err);e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,err?6000:2800)}
+window.toast=toast;
+function drawSync(){const F=window.FB,on=!!(F&&F.user&&window._cid);const el=$('syncSt');if(!el)return;
+  el.innerHTML=on?`<span class="dot on"></span><span>${F.members>1?'Sincronizado com a conta a dois':'Conta criada. Falta a outra pessoa juntar-se'}</span>`:`<span class="dot"></span><span>Só neste telemóvel</span><button id="syncGo">Entrar com Google</button>`;
+  const g=$('syncGo');if(g)g.onclick=()=>{drawAcc();show('s-acc')}}
 /* top 5 individual: cada pessoa tem o seu; o da outra pessoa vê-se mas não se mexe */
 let topV=0;
 const meI=()=>window.FB&&FB.user&&window._cid?FB.meIdx:0;
@@ -1051,12 +1065,14 @@ function getTopObj(v=topV){let t=store.get(topKey(v));
 function getTop(){return getTopObj().map(x=>x?String(x.id):null)}
 function setTopObj(t){store.set(topKey(topV),t);if(window.FB&&FB.user&&window._cid&&FB.saveMyTop)FB.saveMyTop(t)}
 const setTop=ids=>{const cur=getTopObj(),m=seenMap(),by=new Map(cur.filter(Boolean).map(x=>[String(x.id),x]));setTopObj(ids.map(id=>{if(!id)return null;const f=m.get(String(id))||by.get(String(id));return f?{id:String(id),t:f.t,y:f.y||'',p:f.p||''}:null}))};
-function renderShelf(){const t=getTopObj(),ed=canEdit();
+function renderShelf(){const t=getTopObj(),ed=canEdit();drawSync();
+  const logged=!!(window.FB&&FB.user&&window._cid);$('topSave').hidden=!(logged&&ed);$('topNote').textContent=logged&&!ed?'Só '+(names[topV]||'a outra pessoa')+' pode mudar este top 5.':'';
   const nm=i=>esc(names[i]||('Pessoa '+(i+1)));
   $('topTabs').innerHTML=[0,1].map(i=>`<button class="chip" data-v="${i}" aria-pressed="${topV===i}">${window.FB&&FB.user&&window._cid&&i===FB.meIdx?'O meu top 5':'Top 5 de '+nm(i)}</button>`).join('');
   $('neonT').textContent=window.FB&&FB.user&&window._cid&&topV===FB.meIdx?'O meu top 5':'O top 5 de '+(names[topV]||'Pessoa '+(topV+1));
   $('shelf').innerHTML=t.map((f,i)=>{if(!f)return ed?`<button class="case empty" data-slot="${i}" aria-label="Escolher filme para o lugar ${i+1}">+</button>`:`<div class="case empty" style="opacity:.4"></div>`;
     return `<button class="case${i===0?' r1':''}" data-slot="${i}" style="${f.p?`background-image:url('${IMG}w342${esc(f.p)}')`:''}" aria-label="${i+1}º lugar: ${esc(f.t)}"></button>`}).join('')}
+$('topSave').onclick=async()=>{const b=$('topSave');b.disabled=true;try{await FB.saveMyTop(getTopObj(),true);toast('Top 5 guardado ✓ Já aparece no telemóvel da outra pessoa.')}catch(e){toast('Não consegui guardar: '+(e.code||e.message),true)}b.disabled=false};
 $('topTabs').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;topV=+b.dataset.v;renderShelf()};
 let slotI=0;
 function openSlot(i){slotI=i;const t=getTop(),m=seenMap(),id=t[i],f=id&&(m.get(id)||getTopObj()[i]);
@@ -1158,7 +1174,7 @@ $('cfNo').onclick=()=>{$('cfm').hidden=true;document.querySelectorAll('.swr').fo
 $('cfm').onclick=e=>{if(e.target.id==='cfm')$('cfNo').click()};
 
 /* ---------- atualizar sozinho para a versão mais recente ---------- */
-const VER='4.3';
+const VER='4.4';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v.v&&v.v!==VER&&!sessionStorage.getItem('fad-up'+v.v)){sessionStorage.setItem('fad-up'+v.v,1);location.replace(BASE+'?v='+encodeURIComponent(v.v)+location.hash)}}).catch(()=>{});
 
 /* ---------- conta Google (Firebase) ---------- */
@@ -1167,8 +1183,8 @@ window.APP={
   myTop(arr){if(window.FB&&FB.user)store.set('fad-top5u:'+FB.user.uid,arr);if($('s-seen').classList.contains('on'))renderShelf()},
   otherTop(arr){store.set('fad-top5o:'+window._cid,arr);if($('s-seen').classList.contains('on'))renderShelf()},
   profile(p){if(mode!=='local')return;if(p.names){$('n1').value=p.names[0]||'';$('n2').value=p.names[1]||'';store.set('fad-names',p.names);store.set('fad-lock',true)}
-    ['av1','av2'].forEach((k,i)=>{if(k in p){if(p[k])store.set('fad-av'+(i+1),p[k]);else try{localStorage.removeItem('fad-av'+(i+1))}catch(e){}}});setTeam()},
-  state(){setTeam();drawAcc();if($('s-seen').classList.contains('on')&&$('rate').hidden)renderSeen()},
+    ['av1','av2'].forEach((k,i)=>{if(k in p){if(p[k])store.set('fad-av'+(i+1),p[k]);else try{localStorage.removeItem('fad-av'+(i+1))}catch(e){}}});avOver=[null,null];setTeam();if(typeof drawMe==='function')try{drawMe()}catch(e){}},
+  state(){setTeam();drawAcc();drawSync();if(window.FB&&FB.members>1&&FB.meIdx===0&&!window._pushedProf){window._pushedProf=1;const pr={names:[$('n1').value.trim(),$('n2').value.trim()]};if(photo(0))pr.av1=photo(0);if(photo(1))pr.av2=photo(1);FB.saveProfile(pr)}if($('s-seen').classList.contains('on')&&$('rate').hidden)renderSeen()},
   firstSync(join){const old=new Map(store.get('fad-seen:'+[names[0],names[1]].map(s=>s.toLowerCase().trim()).sort().join(' & '))||[]);
     for(const [id,v] of old)FB.saveFilm(id,v);
     const mt=getTopObj(meI());if(mt.some(Boolean))FB.saveMyTop(mt);
@@ -1235,17 +1251,18 @@ try{
     try{await signInWithPopup(auth,pr)}catch(e){if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/cancelled-popup-request'].includes(e.code))await signInWithRedirect(auth,pr);else if(e.code!=='auth/popup-closed-by-user')throw e}};
   FB.signOut=async()=>{stop();window._cid=null;FB.members=0;await signOut(auth)};
   const cref=()=>doc(db,'couples',window._cid);
-  FB.saveFilm=(id,v)=>setDoc(doc(db,'couples',window._cid,'films',String(id)),clean({...v,up:Date.now()})).catch(()=>{});
+  FB.saveFilm=(id,v)=>setDoc(doc(db,'couples',window._cid,'films',String(id)),clean({...v,up:Date.now()})).catch(e=>rep(e));
   FB.delFilm=id=>deleteDoc(doc(db,'couples',window._cid,'films',String(id))).catch(()=>{});
-  FB.saveMyTop=arr=>setDoc(doc(db,'profiles',FB.user.uid),{top5:arr.map(x=>x||null)},{merge:true}).catch(()=>{});
+  const rep=e=>{if(window.toast)window.toast(e&&e.code==='permission-denied'?'A conta não deixou guardar (permissões). Confirma que as regras do Firestore foram publicadas.':'Não consegui guardar na conta: '+((e&&(e.code||e.message))||'erro'),true)};
+  FB.saveMyTop=(arr,strict)=>{const pr=setDoc(doc(db,'profiles',FB.user.uid),{top5:arr.map(x=>x||null),name:(FB.user.displayName||'')},{merge:true});return strict?pr:pr.catch(rep)};
   let otherUnsub=null,otherUid=null;
-  FB.saveProfile=p=>setDoc(doc(db,'couples',window._cid,'data','profile'),p,{merge:true}).catch(()=>{});
+  FB.saveProfile=p=>setDoc(doc(db,'couples',window._cid,'data','profile'),p,{merge:true}).catch(rep);
   function watch(cid,first){stop();window._cid=cid;
     unsub.push(onSnapshot(cref(),s=>{const d=s.data()||{};FB.members=(d.members||[]).length;FB.meIdx=Math.max(0,(d.members||[]).indexOf(FB.user&&FB.user.uid));
-      const o=(d.members||[]).find(x=>x!==FB.user.uid);if(o&&o!==otherUid){otherUid=o;if(otherUnsub)otherUnsub();otherUnsub=onSnapshot(doc(db,'profiles',o),p=>{A().otherTop(p.exists()&&p.data().top5||[])},()=>{});unsub.push(()=>{otherUnsub&&otherUnsub();otherUnsub=null;otherUid=null})}A().state()},()=>{}));
+      const o=(d.members||[]).find(x=>x!==FB.user.uid);if(o&&o!==otherUid){otherUid=o;if(otherUnsub)otherUnsub();otherUnsub=onSnapshot(doc(db,'profiles',o),p=>{A().otherTop(p.exists()&&p.data().top5||[])},e=>rep(e));unsub.push(()=>{otherUnsub&&otherUnsub();otherUnsub=null;otherUid=null})}A().state()},()=>{}));
     unsub.push(onSnapshot(collection(db,'couples',cid,'films'),s=>{const m=new Map();s.forEach(d=>{const v=d.data();delete v.up;m.set(d.id,v)});A().films(m)},()=>{}));
     unsub.push(onSnapshot(doc(db,'profiles',FB.user.uid),s=>{if(s.exists()&&s.data().top5)A().myTop(s.data().top5)},()=>{}));
-    unsub.push(onSnapshot(doc(db,'couples',cid,'data','profile'),s=>{if(s.exists())A().profile(s.data())},()=>{}));
+    unsub.push(onSnapshot(doc(db,'couples',cid,'data','profile'),s=>{if(s.exists())A().profile(s.data())},e=>rep(e)));
     if(first)A().firstSync(first==='join');A().state()}
   FB.createCouple=async nm=>{const cid=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'[b%56]).join('');
     await setDoc(doc(db,'couples',cid),{members:[FB.user.uid],created:Date.now()});await setDoc(doc(db,'users',FB.user.uid),{cid});FB.members=1;watch(cid,true)};
