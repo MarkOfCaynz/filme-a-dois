@@ -443,6 +443,7 @@ body.game .foot{display:none}
     <p id="handP"></p>
     <button class="btn" id="ready" style="min-width:240px;min-height:54px;font-size:17px">Estou pronto</button>
     <div class="or">ou</div>
+    <button class="btn" id="liveSend" hidden style="min-width:240px;min-height:52px">Enviar para o telemóvel de …</button>
     <button class="ghost" id="sendLink" style="min-width:240px">Enviar link para jogar à distância</button>
     <button class="linkbtn" id="handBack">Voltar à última escolha</button>
   </div>
@@ -516,7 +517,7 @@ body.game .foot{display:none}
   <div class="row"><button class="ghost" id="seenBack">Voltar</button></div>
 </section>
 
-<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 5.3</p>
+<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 5.4</p>
 </div>
 
 <!-- DETALHE DO FILME -->
@@ -602,6 +603,13 @@ body.game .foot{display:none}
   <button class="ghost wide" id="wsX" style="margin-top:12px;min-height:50px">Fechar</button>
 </div></div>
 
+<!-- CONVITE AO VIVO -->
+<div class="help" id="liveInv" hidden><div class="in" role="alertdialog" aria-modal="true" aria-labelledby="liT" style="text-align:center">
+  <span class="av hand-av" id="liAv" style="margin:0 auto 12px;border-color:var(--red);display:grid"></span>
+  <h3 id="liT">Tens um jogo à espera</h3><p class="small" id="liP" style="margin:6px 0 0"></p>
+  <div class="row"><button class="ghost" id="liNo">Agora não</button><button class="btn" id="liGo">Jogar agora</button></div>
+</div></div>
+
 <!-- NOTA -->
 <div class="help" id="rate" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="rT">
   <h3 id="rT">Que nota dão?</h3>
@@ -683,8 +691,9 @@ $('openKey').onclick=()=>{$('key').value=KEY;show('s-key')};
 async function loadGenres(){const d=await api('/genre/movie/list');const g={};d.genres.forEach(x=>{if(x.id!==10770)g[x.id]=x.name.charAt(0).toUpperCase()+x.name.slice(1)});GEN=g;Object.keys(g).forEach(k=>{if(!(k in GFALL))sel.g.add(k)});drawChips()}
 
 /* ---------- equipa e já vistos ---------- */
-const teamKey=()=>window._cid&&mode==='local'?'c:'+window._cid:[names[0],names[1]].map(s=>s.toLowerCase().trim()).sort().join(' & ');
-const synced=()=>!!(window._cid&&window.FB&&FB.ok&&mode==='local');
+const mine_=()=>mode==='local'||mode==='host-done';
+const teamKey=()=>window._cid&&mine_()?'c:'+window._cid:[names[0],names[1]].map(s=>s.toLowerCase().trim()).sort().join(' & ');
+const synced=()=>!!(window._cid&&window.FB&&FB.ok&&mine_());
 function seenMap(){return new Map(store.get('fad-seen:'+team)||[])}
 function saveSeenMap(m){const k='fad-seen:'+team;if(synced()&&team==='c:'+window._cid){const prev=new Map(store.get(k)||[]);for(const [id,v] of m){if(JSON.stringify(prev.get(id))!==JSON.stringify(v))FB.saveFilm(id,v)}for(const id of prev.keys())if(!m.has(id))FB.delFilm(id)}store.set(k,[...m]);updSeenBtn()}
 function addSeen(f){const m=seenMap(),o=m.get(String(f.id))||{};m.set(String(f.id),{...o,t:f.t,y:f.y,p:f.p,g:f.g||o.g||[],at:o.at||Date.now()});saveSeenMap(m);delWant(f.id)}
@@ -745,7 +754,7 @@ function addWant(f){const m=wantMap(),id=String(f.id);if(m.has(id)||seenMap().ha
 function delWant(id){const m=wantMap();if(m.delete(String(id)))saveWantMap(m)}
 function patchSeen(id,ch){const m=seenMap(),o=m.get(String(id));if(!o)return;m.set(String(id),{...o,...ch});saveSeenMap(m)}
 function delSeen(id){const m=seenMap();m.delete(String(id));saveSeenMap(m)}
-const acc=()=>!!(window.FB&&FB.user&&window._cid&&mode==='local');
+const acc=()=>!!(window.FB&&FB.user&&window._cid&&mine_());
 const fbName=i=>acc()?(i===FB.meIdx?((FB.user.displayName||'').split(' ')[0]||'Eu'):'Convidado/a'):'Pessoa '+(i+1);
 function setTeam(){names=[$('n1').value.trim()||fbName(0),$('n2').value.trim()||fbName(1)];team=teamKey();updSeenBtn();
   [1,2].forEach(i=>{const v=$('n'+i).value.trim();$('a'+i).innerHTML=avHTML(i-1);$('w'+i).classList.toggle('on',!!v||!!photo(i-1))});drawLock()}
@@ -888,7 +897,7 @@ function openSyn(f){
   });
 }
 $('shX').onclick=()=>{$('sheet').hidden=true};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('wantS').hidden=true;$('cfm').hidden=true;$('addS').hidden=true;$('slot').hidden=true;$('rate').hidden=true;$('sheet').hidden=true;$('help').hidden=true;$('gmenu').hidden=true}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('liveInv').hidden=true;$('wantS').hidden=true;$('cfm').hidden=true;$('addS').hidden=true;$('slot').hidden=true;$('rate').hidden=true;$('sheet').hidden=true;$('help').hidden=true;$('gmenu').hidden=true}});
 
 /* ---------- jogo ---------- */
 function startTurn(){idx=0;hist=[];$('who').innerHTML=whoHTML(player);show('s-swipe');render()}
@@ -919,10 +928,27 @@ function endTurn(){
   if(player===0){
     decks[1]=shuffle(decks[0].filter(f=>ch[0].get(f.id)!=='v'));player=1;
     if(!decks[1].length)return results();
-    $('handAv').innerHTML=avHTML(1);$('handT').textContent='Passa o telemóvel a '+names[1];$('handP').textContent=names[0]+' já escolheu. Sem espreitar!';show('s-hand');
+    $('handAv').innerHTML=avHTML(1);$('handT').textContent='Passa o telemóvel a '+names[1];{const L=acc()&&FB.members>1&&FB.meIdx===0;$('liveSend').hidden=!L;$('liveSend').textContent='Enviar para o telemóvel de '+names[1];$('sendLink').hidden=L}$('handP').textContent=names[0]+' já escolheu. Sem espreitar!';show('s-hand');
   }else results();
 }
 $('ready').onclick=startTurn;
+
+/* ---------- sala ao vivo pela conta ---------- */
+let liveWait=false,liveDone=null;
+$('liveSend').onclick=async()=>{const b=$('liveSend');b.disabled=true;
+  const j={v:1,n:names.slice(),d:decks[0].map(f=>f.id),c:chStr(decks[0],ch[0]),f:decks[0].map(f=>f.c||0).join('')};
+  try{await FB.liveSet({state:'waiting',by:FB.user.uid,id:String(Date.now()),j,at:Date.now(),c2:null});liveWait=true;
+    $('waitAv').innerHTML=avHTML(1);$('waitT').textContent='Enviado a '+names[1];$('waitP').textContent='Quando '+names[1]+' abrir o Filme a2, aparece o jogo. O resultado chega aqui sozinho.';
+    shareHTML('waitShare',BASE,'Tens um filme para escolher comigo no Filme a2 🍿');$('waitS').textContent='À espera de '+names[1]+'…';show('s-wait')}
+  catch(e){toast('Não consegui enviar: '+(e.code||e.message),true)}b.disabled=false};
+window.APP_live=d=>{if(!d||!window.FB||!FB.user)return;
+  if(d.state==='waiting'&&d.by!==FB.user.uid&&!$('s-swipe').classList.contains('on')&&store.get('fad-liveSeen')!==d.id){
+    const j=d.j;$('liAv').innerHTML=avHTML(0);$('liT').textContent=j.n[0]+' quer escolher um filme contigo';$('liP').textContent=j.n[0]+' já escolheu. Agora é a tua vez, no teu telemóvel.';
+    $('liGo').onclick=()=>{store.set('fad-liveSeen',d.id);$('liveInv').hidden=true;startGuest({...j,r:'live',live:d.id})};
+    $('liNo').onclick=()=>{store.set('fad-liveSeen',d.id);$('liveInv').hidden=true};
+    $('liveInv').hidden=false}
+  if(d.state==='done'&&d.by===FB.user.uid&&liveDone!==d.id&&(liveWait||$('s-wait').classList.contains('on')||$('s-welcome').classList.contains('on'))){liveDone=d.id;liveWait=false;
+    toast(d.j.n[1]+' acabou de escolher!');buildRemote(d.j.d,d.j.f,d.j.c,d.c2,d.j.n,'host-done');FB.liveSet({state:'closed'})}};
 
 /* ---------- jogar à distância ---------- */
 const NTFY='https://ntfy.sh/';
@@ -979,7 +1005,7 @@ async function listen(h){
   try{es=new EventSource(NTFY+topic(h.room)+'/sse');es.onmessage=ev=>{try{const m=JSON.parse(ev.data);const x=JSON.parse(m.message);if(x.p2n)gotName(x.p2n);if(x.c2)gotResult(h,x.c2)}catch(e){}}}catch(e){}
 }
 $('waitLocal').onclick=()=>{if(es){es.close();es=null}try{localStorage.removeItem('fad-host')}catch(e){}mode='local';$('handAv').innerHTML=avHTML(1);startTurn()};
-$('waitCancel').onclick=()=>{$('pend').hidden=true;if(es){es.close();es=null}try{localStorage.removeItem('fad-host')}catch(e){}mode='local';show('s-setup')};
+$('waitCancel').onclick=()=>{if(liveWait&&window.FB&&FB.liveSet){liveWait=false;FB.liveSet({state:'closed'})}$('pend').hidden=true;if(es){es.close();es=null}try{localStorage.removeItem('fad-host')}catch(e){}mode='local';show('s-setup')};
 
 async function fetchDeck(ids,flags){
   const out=await Promise.all(ids.map((id,i)=>api('/movie/'+id).then(m=>({id:m.id,t:m.title||m.original_title,y:(m.release_date||'').slice(0,4),g:(m.genres||[]).map(x=>String(x.id)).filter(x=>GEN[x]),r:m.vote_count>=10?Math.round(m.vote_average*10)/10:null,p:m.poster_path,b:m.backdrop_path,d:m.overview||'',c:+(flags||'')[i]||0})).catch(()=>null)));
@@ -1013,6 +1039,7 @@ $('meGo').onclick=()=>{const n=$('meN').value.trim();if(!n){$('meErr').textConte
   if(!decks[1].length)results();else startTurn()};
 function guestFinished(){
   const j=window._guest;if(!j)return;const c2=chStr(decks[0],ch[1]);
+  if(j.live){FB.liveSet({state:'done',c2}).then(()=>toast('Resultado enviado a '+j.n[0]+' ✓')).catch(e=>toast('Não consegui enviar o resultado: '+(e.code||e.message),true));return}
   const send=async(n=0)=>{try{const r=await post(j.r,{c2});if(!r.ok)throw 0}catch(e){if(n<4)setTimeout(()=>send(n+1),1500*(n+1))}};
   post(j.r,{c2}).catch(()=>{});(window._prof||Promise.resolve()).finally(()=>send());
   const url=BASE+'#r'+j.r;
@@ -1328,7 +1355,7 @@ $('cfNo').onclick=()=>{$('cfm').hidden=true;document.querySelectorAll('.swr').fo
 $('cfm').onclick=e=>{if(e.target.id==='cfm')$('cfNo').click()};
 
 /* ---------- atualizar sozinho para a versão mais recente ---------- */
-const VER='5.3';
+const VER='5.4';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v.v&&v.v!==VER&&!sessionStorage.getItem('fad-up'+v.v)){sessionStorage.setItem('fad-up'+v.v,1);location.replace(BASE+'?v='+encodeURIComponent(v.v)+location.hash)}}).catch(()=>{});
 
 /* ---------- conta Google (Firebase) ---------- */
@@ -1342,7 +1369,7 @@ window.APP={
     if(window.FB&&FB.user&&!([nm0,nm1][FB.meIdx])&&!window._nmSet){window._nmSet=1;const g=(FB.user.displayName||'').split(' ')[0];if(g){$('n'+(FB.meIdx+1)).value=g;FB.saveProfile({['name'+FB.meIdx]:g})}}
     if(p.names||nm0||nm1){store.set('fad-names',[$('n1').value.trim(),$('n2').value.trim()])}
     ['av1','av2'].forEach((k,i)=>{if(k in p){if(p[k])store.set('fad-av'+(i+1),p[k]);else try{localStorage.removeItem('fad-av'+(i+1))}catch(e){}}});avOver=[null,null];setTeam();if(typeof drawMe==='function')try{drawMe()}catch(e){}},
-  state(){setTeam();drawAcc();drawSync();if(window.FB&&FB.members>1&&!window._pushedProf){window._pushedProf=1;const me=FB.meIdx,pr={};const v=$('n'+(me+1)).value.trim();if(v)pr['name'+me]=v;if(photo(me))pr['av'+(me+1)]=photo(me);if(Object.keys(pr).length)FB.saveProfile(pr)}if($('s-seen').classList.contains('on')&&$('rate').hidden)renderSeen()},
+  state(){setTeam();drawAcc();drawSync();if(window.FB&&FB.members>1&&!window._pushedProf){window._pushedProf=1;const me=FB.meIdx||0,pr={};const v=$('n'+(me+1)).value.trim();if(v)pr['name'+me]=v;if(photo(me))pr['av'+(me+1)]=photo(me);if(Object.keys(pr).length)FB.saveProfile(pr)}if($('s-seen').classList.contains('on')&&$('rate').hidden)renderSeen()},
   firstSync(join){const old=new Map(store.get('fad-seen:'+[names[0],names[1]].map(s=>s.toLowerCase().trim()).sort().join(' & '))||[]);
     for(const [id,v] of old)FB.saveFilm(id,v);for(const [id,v] of new Map(store.get('fad-want:'+[names[0],names[1]].map(s=>s.toLowerCase().trim()).sort().join(' & '))||[]))FB.saveWant(id,v);
     const mt=getTopObj(meI());if(mt.some(Boolean))FB.saveMyTop(mt);
@@ -1413,6 +1440,7 @@ try{
   FB.saveFilm=(id,v)=>setDoc(doc(db,'couples',window._cid,'films',String(id)),clean({...v,up:Date.now()})).catch(e=>rep(e));
   FB.delFilm=id=>deleteDoc(doc(db,'couples',window._cid,'films',String(id))).catch(()=>{});
   FB.saveWant=(id,v)=>setDoc(doc(db,'couples',window._cid,'want',String(id)),clean({...v,up:Date.now()})).catch(e=>rep(e));
+  FB.liveSet=o=>setDoc(doc(db,'couples',window._cid,'live','current'),o,{merge:true});
   FB.saveHist=it=>setDoc(doc(db,'couples',window._cid,'history',String(it.id)),clean(it)).catch(e=>rep(e));
   FB.delWant=id=>deleteDoc(doc(db,'couples',window._cid,'want',String(id))).catch(()=>{});
   const rep=e=>{if(window.toast)window.toast(e&&e.code==='permission-denied'?'A conta não deixou guardar (permissões). Confirma que as regras do Firestore foram publicadas.':'Não consegui guardar na conta: '+((e&&(e.code||e.message))||'erro'),true)};
@@ -1422,6 +1450,7 @@ try{
   function watch(cid,first){stop();window._cid=cid;
     unsub.push(onSnapshot(cref(),s=>{const d=s.data()||{};FB.members=(d.members||[]).length;FB.meIdx=Math.max(0,(d.members||[]).indexOf(FB.user&&FB.user.uid));
       const o=(d.members||[]).find(x=>x!==FB.user.uid);if(o&&o!==otherUid){otherUid=o;if(otherUnsub)otherUnsub();otherUnsub=onSnapshot(doc(db,'profiles',o),p=>{A().otherTop(p.exists()&&p.data().top5||[])},e=>rep(e));unsub.push(()=>{otherUnsub&&otherUnsub();otherUnsub=null;otherUid=null})}A().state()},()=>{}));
+    unsub.push(onSnapshot(doc(db,'couples',cid,'live','current'),s=>{if(s.exists()&&window.APP_live)window.APP_live(s.data())},()=>{}));
     unsub.push(onSnapshot(collection(db,'couples',cid,'history'),s=>{const l=[];s.forEach(d=>l.push(d.data()));l.sort((a,b)=>a.at-b.at);A().hist(l)},()=>{}));
     unsub.push(onSnapshot(collection(db,'couples',cid,'want'),s=>{const m=new Map();s.forEach(d=>{const v=d.data();delete v.up;m.set(d.id,v)});A().want(m)},()=>{}));
     unsub.push(onSnapshot(collection(db,'couples',cid,'films'),s=>{const m=new Map();s.forEach(d=>{const v=d.data();delete v.up;m.set(d.id,v)});A().films(m)},()=>{}));
