@@ -19,6 +19,7 @@
 :root{--bg:#0b0606;--bg2:#160b0b;--prim:#5b0a0a;--red:#e03a3a;--red2:#a81d1d;--cream:#f7e6d0;--gold:#c9a46a;--soft:#b49e92;--line:rgba(201,164,106,.22);--card:rgba(255,255,255,.04)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
+.wlist{display:grid;gap:8px;margin-top:14px;max-height:46vh;overflow:auto}.wlist button{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;font:inherit;font-size:18px;text-align:left;min-height:56px}.wlist .av{width:38px;height:38px;font-size:17px}.grow input[readonly]{opacity:.75}#whoName{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--cream);padding:0 14px;font:600 18px Inter,sans-serif;box-sizing:border-box}.grow .mine{font-size:12px;opacity:.7;margin-left:6px;white-space:nowrap}
 .acclist{display:grid;gap:8px;margin-top:10px}.acclist button{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;font:inherit;text-align:left;min-height:56px}.acclist button[aria-pressed=true]{border-color:var(--cream);background:rgba(255,255,255,.1)}.acclist i{font-style:normal;font-size:22px}.acclist b{flex:1;font-size:17px}.acclist span{font-size:13px;opacity:.7}.invbox{margin-top:18px;padding:14px;border-radius:14px;background:rgba(255,255,255,.06)}
 #welAcc{width:100%}
 html,body{min-height:100%}
@@ -537,7 +538,7 @@ body.game .foot{display:none}
   <div class="row"><button class="ghost" id="seenBack">Voltar</button></div>
 </section>
 
-<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 6.1</p>
+<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 6.2</p>
 </div>
 
 <!-- DETALHE DO FILME -->
@@ -607,6 +608,7 @@ body.game .foot{display:none}
 </div></div>
 
 <!-- CONFIRMAR -->
+<div class="help" id="whoS" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="whoT"><div id="whoIn"></div></div></div>
 <div class="help" id="cfm" hidden><div class="in" role="alertdialog" aria-modal="true" aria-labelledby="cfT">
   <h3 id="cfT">Eliminar?</h3><p class="small" id="cfP" style="margin:6px 0 0"></p>
   <div class="row"><button class="ghost" id="cfNo">Cancelar</button><button class="btn" id="cfOk" style="background:linear-gradient(180deg,#ef4b45,#a81d1d)">Eliminar</button></div>
@@ -720,16 +722,17 @@ function gFilled(){const l=GNAMES.map((n,i)=>(n||'').trim()||('Pessoa '+(i+1)));
 function drawGroup(){const g=groupOn(),lockedType=!!(window.FB&&FB.user&&window._cid&&FB.type);
   $('gMode').hidden=false;$('gMode').querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',(g?'group':'duo')===b.dataset.m));
   document.querySelector('#s-setup .duo').hidden=g;$('lockRow').hidden=g;$('gList').hidden=!g;
-  document.querySelector('#s-setup .head p').textContent=g?'Joguem à vez, no mesmo telemóvel (até 8 pessoas).':'Joguem os dois, no mesmo telemóvel.';
+  document.querySelector('#s-setup .head p').textContent=g?(acctG()?'Escreve já os nomes de quem convidaste: ao entrar, cada um escolhe o seu.':'Joguem à vez, no mesmo telemóvel (até 8 pessoas).'):'Joguem os dois, no mesmo telemóvel.';
   if(!g)return;if(!GNAMES.length){const a=store.get('fad-accnames')||[];GNAMES=a.filter(Boolean).slice(0,8);while(GNAMES.length<3)GNAMES.push('')}
-  $('gList').innerHTML=GNAMES.map((n,i)=>`<div class="grow"><span class="av">${photo(i)?`<img src="${esc(photo(i))}" alt="">`:esc((n||'').trim().charAt(0).toUpperCase())||PERSON}</span><input data-gi="${i}" maxlength="16" placeholder="Pessoa ${i+1}" value="${esc(n)}">${GNAMES.length>2?`<button data-gx="${i}" aria-label="Tirar pessoa"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`:''}</div>`).join('')+(GNAMES.length<8?`<button class="gadd" id="gAdd">+ Adicionar pessoa (${GNAMES.length} de 8)</button>`:'<p class="small" style="margin-top:10px">Máximo de 8 pessoas.</p>')}
+  $('gList').innerHTML=GNAMES.map((n,i)=>`<div class="grow"><span class="av">${photo(i)?`<img src="${esc(photo(i))}" alt="">`:esc((n||'').trim().charAt(0).toUpperCase())||PERSON}</span><input data-gi="${i}" maxlength="16" placeholder="${acctG()?'Nome de quem convidas':'Pessoa '+(i+1)}" value="${esc(n)}"${acctG()&&seatOwner(i)&&seatOwner(i)!==FB.user.uid?' readonly':''}>${acctG()&&seatOwner(i)===FB.user.uid?'<span class="mine">(tu)</span>':''}${GNAMES.length>2&&!(acctG()&&seatOwner(i))?`<button data-gx="${i}" aria-label="Tirar pessoa"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`:''}</div>`).join('')+(GNAMES.length<8?`<button class="gadd" id="gAdd">+ Adicionar pessoa (${GNAMES.length} de 8)</button>`:'<p class="small" style="margin-top:10px">Máximo de 8 pessoas.</p>')}
 $('gMode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;
   if(window.FB&&FB.user&&window._cid){const tp=b.dataset.m;if(tp===FB.type)return;const c=Object.keys(FB.list||{}).find(k=>FB.list[k]===tp);
     if(c){FB.switchTo(c).catch(()=>{});toast(tp==='group'?'A mudar para o grupo…':'A mudar para a conta a dois…');return}
     show('s-acc');toast(tp==='group'?'Cria o grupo aqui em baixo.':'Cria a conta a dois aqui em baixo.');return}GMODE=b.dataset.m;store.set('fad-gmode',GMODE);drawGroup();setTeam()};
 $('gList').oninput=e=>{const i=e.target.dataset.gi;if(i==null)return;GNAMES[+i]=e.target.value;store.set('fad-gnames',GNAMES);const av=e.target.previousElementSibling;if(av&&!photo(+i))av.innerHTML=esc(e.target.value.trim().charAt(0).toUpperCase())||PERSON;setTeam(true)};
 $('gList').onclick=e=>{if(e.target.closest('#gAdd')){GNAMES.push('');store.set('fad-gnames',GNAMES);drawGroup();const ins=$('gList').querySelectorAll('input');ins[ins.length-1].focus();return}
-  const x=e.target.closest('[data-gx]');if(x){GNAMES.splice(+x.dataset.gx,1);store.set('fad-gnames',GNAMES);drawGroup();setTeam()}};
+  const x=e.target.closest('[data-gx]');if(x)gRemove(+x.dataset.gx)};
+$('gList').addEventListener('change',e=>{const i=e.target.dataset.gi;if(i==null||!acctG()||e.target.readOnly)return;FB.saveProfile({['name'+i]:e.target.value.trim()})});
 const synced=()=>!!(window._cid&&window.FB&&FB.ok&&mine_());
 function seenMap(){return new Map(store.get('fad-seen:'+team)||[])}
 function saveSeenMap(m){const k='fad-seen:'+team;if(synced()&&team==='c:'+window._cid){const prev=new Map(store.get(k)||[]);for(const [id,v] of m){if(JSON.stringify(prev.get(id))!==JSON.stringify(v))FB.saveFilm(id,v)}for(const id of prev.keys())if(!m.has(id))FB.delFilm(id)}store.set(k,[...m]);updSeenBtn()}
@@ -1399,7 +1402,7 @@ $('cfNo').onclick=()=>{$('cfm').hidden=true;document.querySelectorAll('.swr').fo
 $('cfm').onclick=e=>{if(e.target.id==='cfm')$('cfNo').click()};
 
 /* ---------- atualizar sozinho para a versão mais recente ---------- */
-const VER='6.1';
+const VER='6.2';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v.v&&v.v!==VER&&!sessionStorage.getItem('fad-up'+v.v)){sessionStorage.setItem('fad-up'+v.v,1);location.replace(BASE+'?v='+encodeURIComponent(v.v)+location.hash)}}).catch(()=>{});
 
 /* ---------- conta Google (Firebase) ---------- */
@@ -1409,16 +1412,46 @@ window.APP={
   films(map){const k='fad-seen:c:'+window._cid;store.set(k,[...map]);if(team==='c:'+window._cid){updSeenBtn();if($('s-seen').classList.contains('on')&&$('rate').hidden&&$('slot').hidden)renderSeen()}},
   myTop(arr){if(window.FB&&FB.user)store.set('fad-top5u:'+FB.user.uid,arr);if($('s-seen').classList.contains('on'))renderShelf()},
   otherTop(arr){store.set('fad-top5o:'+window._cid,arr);if($('s-seen').classList.contains('on'))renderShelf()},
-  profile(p){if(mode!=='local')return;{const an=[];for(let k=0;k<8;k++)an.push(p['name'+k]||(k<2?(p.names||[])[k]:'')||'');store.set('fad-accnames',an)}const nm0=p.name0!=null?p.name0:(p.names||[])[0],nm1=p.name1!=null?p.name1:(p.names||[])[1];[nm0,nm1].forEach((v,i)=>{const el=$('n'+(i+1));if(v&&document.activeElement!==el)el.value=v});
+  profile(p){if(mode!=='local')return;{const an=[];for(let k=0;k<8;k++)an.push(p['name'+k]||(k<2?(p.names||[])[k]:'')||'');store.set('fad-accnames',an)}if(window.FB&&FB.user&&FB.type==='group'){groupProfile(p);return}const nm0=p.name0!=null?p.name0:(p.names||[])[0],nm1=p.name1!=null?p.name1:(p.names||[])[1];[nm0,nm1].forEach((v,i)=>{const el=$('n'+(i+1));if(v&&document.activeElement!==el)el.value=v});
     if(window.FB&&FB.user&&!([nm0,nm1][FB.meIdx])&&!window._nmSet){window._nmSet=1;const g=(FB.user.displayName||'').split(' ')[0];if(g){$('n'+(FB.meIdx+1)).value=g;FB.saveProfile({['name'+FB.meIdx]:g})}}
     if(p.names||nm0||nm1){store.set('fad-names',[$('n1').value.trim(),$('n2').value.trim()])}
     ['av1','av2'].forEach((k,i)=>{if(k in p){if(p[k])store.set('fad-av'+(i+1),p[k]);else try{localStorage.removeItem('fad-av'+(i+1))}catch(e){}}});avOver=[null,null];setTeam();if(typeof drawMe==='function')try{drawMe()}catch(e){}},
-  state(){setTeam();drawAcc();drawSync();if(window.FB&&FB.members>1&&!window._pushedProf){window._pushedProf=1;const me=FB.meIdx||0,pr={};const v=$('n'+(me+1)).value.trim();if(v)pr['name'+me]=v;if(photo(me))pr['av'+(me+1)]=photo(me);if(Object.keys(pr).length)FB.saveProfile(pr)}if($('s-seen').classList.contains('on')&&$('rate').hidden)renderSeen()},
+  state(){setTeam();drawAcc();drawSync();if(window.FB&&FB.members>1&&FB.type!=='group'&&!window._pushedProf){window._pushedProf=1;const me=FB.meIdx||0,pr={};const v=$('n'+(me+1)).value.trim();if(v)pr['name'+me]=v;if(photo(me))pr['av'+(me+1)]=photo(me);if(Object.keys(pr).length)FB.saveProfile(pr)}if($('s-seen').classList.contains('on')&&$('rate').hidden)renderSeen()},
   firstSync(mode){const join=mode==='join';if(mode==='extra'){const pr={};const nm=(store.get('fad-accnames')||[])[FB.meIdx||0]||$('n1').value.trim();if(nm)pr.name0=nm;if(photo(0))pr.av1=photo(0);FB.saveProfile(pr);return}const old=new Map(store.get('fad-seen:'+[names[0],names[1]].map(s=>s.toLowerCase().trim()).sort().join(' & '))||[]);
     for(const [id,v] of old)FB.saveFilm(id,v);for(const [id,v] of new Map(store.get('fad-want:'+[names[0],names[1]].map(s=>s.toLowerCase().trim()).sort().join(' & '))||[]))FB.saveWant(id,v);
     const mt=getTopObj(meI());if(mt.some(Boolean))FB.saveMyTop(mt);
     if(join)return;const pr={};if($('n1').value.trim())pr.name0=$('n1').value.trim();if(photo(0))pr.av1=photo(0);FB.saveProfile(pr)}
 };
+const acctG=()=>!!(window.FB&&FB.user&&window._cid&&FB.type==='group');
+const seatOwner=i=>Object.keys(window.GSEAT||{}).find(u=>window.GSEAT[u]===i);
+function groupProfile(p){const seat=p.seat||{};window.GSEAT=seat;const my=seat[FB.user.uid];if(my!=null)FB.meIdx=my;
+  const an=store.get('fad-accnames')||[];let last=-1;an.forEach((n,i)=>{if(n)last=i});Object.values(seat).forEach(i=>{if(i>last)last=i});
+  if(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.gi!=null){}else{GNAMES=an.slice(0,last+1);store.set('fad-gnames',GNAMES)}
+  for(let k=1;k<=8;k++){const key='av'+k;if(key in p){if(p[key])store.set('fad-av'+k,p[key]);else try{localStorage.removeItem('fad-av'+k)}catch(e){}}}
+  avOver=[null,null];setTeam();if(my==null)askWho()}
+function claimSeat(i,name){const uid=FB.user.uid;window.GSEAT=Object.assign({},window.GSEAT,{[uid]:i});FB.meIdx=i;
+  const an=store.get('fad-accnames')||[];an[i]=name;store.set('fad-accnames',an);GNAMES[i]=name;while(GNAMES.length<=i)GNAMES.push('');GNAMES[i]=name;store.set('fad-gnames',GNAMES);
+  FB.saveProfile({seat:{[uid]:i},['name'+i]:name});$('whoS').hidden=true;window._whoOpen=0;GMODE='group';store.set('fad-gmode','group');show('s-setup');setTeam();toast('Bem-vindo ao grupo, '+name+'!')}
+function askWho(step,arg){if(!acctG())return;if(!step&&(window._whoOpen||$('s-swipe').classList.contains('on')))return;window._whoOpen=1;
+  const an=store.get('fad-accnames')||[],taken=new Set(Object.values(window.GSEAT||{})),box=$('whoIn');
+  const free=an.map((n,i)=>[n,i]).filter(([n,i])=>n&&!taken.has(i));
+  if(step==='ok'){box.innerHTML=`<h3 id="whoT">És ${esc(an[arg])}?</h3><p class="small">Vais ficar com este lugar no grupo.</p><div class="row"><button class="ghost" id="whoNo">Não</button><button class="btn" id="whoYes">Sim, sou eu</button></div>`;
+    $('whoNo').onclick=()=>askWho('list');$('whoYes').onclick=()=>claimSeat(arg,an[arg])}
+  else if(step==='add'||!free.length){const g=(FB.user.displayName||'').split(' ')[0];
+    box.innerHTML=`<h3 id="whoT">Adiciona o teu nome</h3><p class="small">É assim que o grupo te vai ver.</p><input id="whoName" maxlength="16" placeholder="O teu nome" value="${esc(g)}" style="margin-top:14px;width:100%"><p class="err" id="whoErr" hidden></p><div class="row">${free.length?'<button class="ghost" id="whoBack">Voltar</button>':''}<button class="btn" id="whoGo">Entrar</button></div>`;
+    if($('whoBack'))$('whoBack').onclick=()=>askWho('list');
+    $('whoGo').onclick=()=>{const v=$('whoName').value.trim();if(!v){$('whoErr').textContent='Escreve o teu nome.';$('whoErr').hidden=false;return}
+      let i=-1;for(let k=0;k<8;k++)if(!an[k]&&!taken.has(k)){i=k;break}
+      if(i<0){$('whoErr').textContent='O grupo já tem 8 pessoas.';$('whoErr').hidden=false;return}claimSeat(i,v)}}
+  else{box.innerHTML=`<h3 id="whoT">Quem és tu?</h3><p class="small">Escolhe o teu nome no grupo.</p><div class="wlist">${free.map(([n,i])=>`<button data-wi="${i}"><span class="av">${photo(i)?`<img src="${esc(photo(i))}" alt="">`:esc(n.charAt(0).toUpperCase())}</span>${esc(n)}</button>`).join('')}</div><button class="ghost wide" id="whoAdd" style="margin-top:12px;min-height:50px">Não estou na lista</button>`;
+    box.querySelectorAll('[data-wi]').forEach(b=>b.onclick=()=>askWho('ok',+b.dataset.wi));$('whoAdd').onclick=()=>askWho('add')}
+  $('whoS').hidden=false}
+function gRemove(x){if(!acctG()){GNAMES.splice(x,1);store.set('fad-gnames',GNAMES);drawGroup();setTeam();return}
+  const n=GNAMES.length,order=[...Array(n).keys()].filter(k=>k!==x),pr={},seat={};
+  for(let j=0;j<8;j++){const o=order[j];pr['name'+j]=o!=null?(GNAMES[o]||''):'';pr['av'+(j+1)]=o!=null?(photo(o)||''):''}
+  for(const [u,i] of Object.entries(window.GSEAT||{}))seat[u]=order.indexOf(i);pr.seat=seat;window.GSEAT=seat;
+  GNAMES=order.map(o=>GNAMES[o]);store.set('fad-gnames',GNAMES);for(let j=0;j<8;j++){if(pr['av'+(j+1)])store.set('fad-av'+(j+1),pr['av'+(j+1)]);else try{localStorage.removeItem('fad-av'+(j+1))}catch(e){}}
+  FB.meIdx=seat[FB.user.uid]!=null?seat[FB.user.uid]:FB.meIdx;FB.saveProfile(pr);drawGroup();setTeam()}
 const GICON='<svg viewBox="0 0 24 24" width="20" height="20"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 01-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0012 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 010-4.6V6.6h-4a12 12 0 000 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 001.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9z"/></svg>';
 function drawAcc(){const F=window.FB,box=$('accBox');if(!box)return;
   const isG=F&&F.type==='group';const st=!F?'loading':!F.ok?'off':!F.user?'out':!window._cid?'nocouple':F.members<2?'invite':'full';
@@ -1502,7 +1535,7 @@ try{
   let otherUnsub=null,otherUid=null;
   FB.saveProfile=p=>setDoc(doc(db,'couples',window._cid,'data','profile'),p,{merge:true}).catch(rep);
   function watch(cid,first){stop();window._cid=cid;
-    unsub.push(onSnapshot(cref(),s=>{const d=s.data()||{};FB.type=d.type||'duo';FB.max=d.max||2;if(FB.list&&FB.list[cid]!==FB.type&&(d.members||[]).includes(FB.user.uid)){FB.list[cid]=FB.type;setDoc(doc(db,'users',FB.user.uid),{list:FB.list},{merge:true}).catch(()=>{})}FB.members=(d.members||[]).length;FB.meIdx=Math.max(0,(d.members||[]).indexOf(FB.user&&FB.user.uid));
+    unsub.push(onSnapshot(cref(),s=>{const d=s.data()||{};FB.type=d.type||'duo';FB.max=d.max||2;if(FB.list&&FB.list[cid]!==FB.type&&(d.members||[]).includes(FB.user.uid)){FB.list[cid]=FB.type;setDoc(doc(db,'users',FB.user.uid),{list:FB.list},{merge:true}).catch(()=>{})}FB.members=(d.members||[]).length;FB.meIdx=Math.max(0,(d.members||[]).indexOf(FB.user&&FB.user.uid));if(FB.type==='group'&&window.GSEAT&&window.GSEAT[FB.user.uid]!=null)FB.meIdx=window.GSEAT[FB.user.uid];
       const o=(d.members||[]).find(x=>x!==FB.user.uid);if(o&&o!==otherUid){otherUid=o;if(otherUnsub)otherUnsub();otherUnsub=onSnapshot(doc(db,'profiles',o),p=>{A().otherTop(p.exists()&&p.data().top5||[])},e=>rep(e));unsub.push(()=>{otherUnsub&&otherUnsub();otherUnsub=null;otherUid=null})}A().state()},()=>{}));
     unsub.push(onSnapshot(doc(db,'couples',cid,'live','current'),s=>{if(s.exists()&&window.APP_live)window.APP_live(s.data())},()=>{}));
     unsub.push(onSnapshot(collection(db,'couples',cid,'history'),s=>{const l=[];s.forEach(d=>l.push(d.data()));l.sort((a,b)=>a.at-b.at);A().hist(l)},()=>{}));
@@ -1523,7 +1556,7 @@ try{
   FB.list=FB.list||{};
   FB.switchTo=async cid=>{if(!cid||cid===window._cid)return;await setDoc(doc(db,'users',FB.user.uid),{cid},{merge:true});watch(cid,false)};
   FB.createCouple=async(nm,tp='duo')=>{const extra=Object.keys(FB.list).length>0;const cid=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'[b%56]).join('');
-    await setDoc(doc(db,'couples',cid),{members:[FB.user.uid],created:Date.now(),type:tp,max:tp==='group'?8:2});FB.type=tp;FB.max=tp==='group'?8:2;FB.list[cid]=tp;await setDoc(doc(db,'users',FB.user.uid),{cid,list:FB.list},{merge:true});FB.members=1;watch(cid,extra?'extra':true)};
+    await setDoc(doc(db,'couples',cid),{members:[FB.user.uid],created:Date.now(),type:tp,max:tp==='group'?8:2});FB.type=tp;FB.max=tp==='group'?8:2;FB.list[cid]=tp;await setDoc(doc(db,'users',FB.user.uid),{cid,list:FB.list},{merge:true});FB.members=1;if(tp==='group'){window.GSEAT={[FB.user.uid]:0};FB.meIdx=0}watch(cid,extra?'extra':true);if(tp==='group')FB.saveProfile({seat:{[FB.user.uid]:0}})};
   FB.joinCouple=async cid=>{await updateDoc(doc(db,'couples',cid),{members:arrayUnion(FB.user.uid)});FB.list[cid]=FB.list[cid]||'duo';await setDoc(doc(db,'users',FB.user.uid),{cid,list:FB.list},{merge:true});watch(cid,'join')};
   getRedirectResult(auth).catch(()=>{});
   onAuthStateChanged(auth,async u=>{FB.user=u;if(!u){stop();window._cid=null;A().state();return}
