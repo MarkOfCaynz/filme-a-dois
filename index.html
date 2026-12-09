@@ -19,6 +19,19 @@
 :root{--bg:#0b0606;--bg2:#160b0b;--prim:#5b0a0a;--red:#e03a3a;--red2:#a81d1d;--cream:#f7e6d0;--gold:#c9a46a;--soft:#b49e92;--line:rgba(201,164,106,.22);--card:rgba(255,255,255,.04)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
+.cine{position:relative;width:100%;aspect-ratio:16/11;border-radius:20px;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#2a0707 0%,#120303 55%,#070101 100%);box-shadow:0 20px 50px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.06)}
+.cine .val{position:absolute;left:0;right:0;top:0;height:13%;background:repeating-linear-gradient(90deg,#8e1414 0 14px,#5c0909 14px 28px);box-shadow:0 6px 14px rgba(0,0,0,.6);border-bottom:3px solid #c9a46a;z-index:3}
+.cine .scr{position:absolute;left:19%;right:19%;top:17%;height:46%;border-radius:4px;background:#000 center/cover no-repeat;box-shadow:0 0 0 3px #1b0505,0 0 40px rgba(255,236,200,.35),0 0 120px rgba(255,236,200,.18);z-index:1}
+.cine .scr::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.06),transparent 40%,rgba(0,0,0,.25))}
+.cine .beam{position:absolute;left:10%;right:10%;top:60%;height:40%;background:radial-gradient(60% 70% at 50% 0%,rgba(255,236,200,.16),transparent 70%);z-index:1}
+.cine .cur{position:absolute;top:0;bottom:22%;width:22%;z-index:2;background:repeating-linear-gradient(90deg,#a3191a 0 6px,#6b0b0c 6px 13px,#8a1213 13px 19px);box-shadow:inset 0 -30px 30px rgba(0,0,0,.45)}
+.cine .cur.l{left:0;border-radius:0 0 60% 0;transform-origin:top left;animation:curl 1.2s ease-out both}.cine .cur.r{right:0;border-radius:0 0 0 60%;transform-origin:top right;animation:curr 1.2s ease-out both}
+@keyframes curl{from{width:52%}to{width:22%}}@keyframes curr{from{width:52%}to{width:22%}}
+.cine .seats{position:absolute;left:-2%;right:-2%;bottom:-2%;height:34%;z-index:4}
+.cine .lbl2{position:absolute;left:0;right:0;top:3.4%;z-index:5;font:600 11px/1 Inter,sans-serif;letter-spacing:.5px;color:#f3e4c4;text-align:center}
+.nowi{margin-top:14px;text-align:center}.nowi .k{font-size:13px;opacity:.75}.nowi .t{font:italic 700 26px/1.15 'Playfair Display',serif;margin-top:4px}.nowi .acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.nowadd{width:100%;min-height:52px;border:1px dashed rgba(255,255,255,.22);border-radius:14px;background:rgba(255,255,255,.03);color:inherit;font:inherit;font-size:15px}
+@media (prefers-reduced-motion:reduce){.cine .cur{animation:none}}
 .mpop{position:fixed;left:50%;top:42%;z-index:80;transform:translate(-50%,-50%);pointer-events:none;text-align:center;animation:mpop 1.5s ease forwards}
 .mpop .big{font:italic 800 64px/1 'Playfair Display',serif;color:#fff;text-shadow:0 0 24px rgba(224,58,58,.9),0 4px 0 #8f1414;letter-spacing:-1px}
 .mpop .avs{display:flex;justify-content:center;margin-bottom:10px}.mpop .avs .av{width:76px;height:76px;font-size:30px;border:3px solid #fff;margin:0 -8px;box-shadow:0 6px 20px rgba(0,0,0,.5)}
@@ -379,6 +392,7 @@ body.game .foot{display:none}
     <img src="logo.png" alt="Filme a2">
     <p>O jogo a dois para encontrarem o filme perfeito.</p>
     <div class="welc" id="welC" hidden></div>
+    <div id="nowBox" style="width:100%;max-width:440px"></div>
     <p class="err" id="welErr" hidden></p>
     <button class="ghost" id="pend" hidden style="min-height:48px;display:inline-flex;align-items:center;gap:10px"><span class="dotp"></span><span id="pendT"></span></button>
     <div class="acts-w">
@@ -504,7 +518,7 @@ body.game .foot{display:none}
   <svg class="mheart" id="mHeart" viewBox="0 0 150 130" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a52"/><stop offset="1" stop-color="#9e1515"/></linearGradient><filter id="gl"><feGaussianBlur stdDeviation="8"/></filter></defs><path d="M75 118S18 84 12 50C7 24 26 8 46 8c13 0 22 7 29 18C82 15 91 8 104 8c20 0 39 16 34 42-6 34-63 68-63 68z" fill="#e03a3a" opacity=".45" filter="url(#gl)"/><path d="M75 118S18 84 12 50C7 24 26 8 46 8c13 0 22 7 29 18C82 15 91 8 104 8c20 0 39 16 34 42-6 34-63 68-63 68z" fill="url(#hg)"/><path d="M52 62l16 15 30-32" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g fill="#c9a46a"><path d="M14 16l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M134 92l1.5 4.5 4.5 1.5-4.5 1.5-1.5 4.5-1.5-4.5-4.5-1.5 4.5-1.5z"/></g></svg>
   <h1 id="resT"></h1>
   <p id="resP"></p>
-  <div class="mcard" id="ticket" hidden><a class="cov" id="pickA" target="_blank" rel="noopener" aria-label="Abrir na TMDB"><img id="pickImg" alt=""></a><div><div class="k" id="pickK"></div><div class="big" id="pick"></div><div id="pickInfo"></div><button class="btn" id="whereBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>Ver onde ver</button><button class="ghost" id="watched" style="min-height:42px;font-size:14px;padding:0 14px;margin:10px 0 0 6px">Já vimos</button><button class="ghost" id="storyBtn" style="min-height:42px;font-size:14px;padding:0 14px;margin:10px 0 0 6px">Partilhar</button></div></div>
+  <div class="mcard" id="ticket" hidden><a class="cov" id="pickA" target="_blank" rel="noopener" aria-label="Abrir na TMDB"><img id="pickImg" alt=""></a><div><div class="k" id="pickK"></div><div class="big" id="pick"></div><div id="pickInfo"></div><button class="btn" id="whereBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>Ver onde ver</button><button class="btn" id="nowBtn" style="margin:10px 0 0 6px;min-height:42px;font-size:14px;padding:0 14px;background:var(--gold);color:#1a0c0a">🍿 Vamos ver este</button><button class="ghost" id="watched" style="min-height:42px;font-size:14px;padding:0 14px;margin:10px 0 0 6px">Já vimos</button><button class="ghost" id="storyBtn" style="min-height:42px;font-size:14px;padding:0 14px;margin:10px 0 0 6px">Partilhar</button></div></div>
   <div id="lists" style="width:100%;text-align:left"></div>
   <div class="row"><button class="btn" id="roll">Sortear um</button></div>
   <div class="sharebox" id="backBox" hidden><h3 id="backT">Enviar resultado</h3><p id="backP"></p><div class="shares" id="backShare"></div></div>
@@ -545,7 +559,7 @@ body.game .foot{display:none}
   <div class="row"><button class="ghost" id="seenBack">Voltar</button></div>
 </section>
 
-<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 6.3</p>
+<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 6.4</p>
 </div>
 
 <!-- DETALHE DO FILME -->
@@ -692,7 +706,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const NOTOP=['s-welcome','s-swipe','s-hand','s-load','s-me'];
 function fitVH(){const h=window.visualViewport?Math.round(visualViewport.height):innerHeight;document.documentElement.style.setProperty('--vh',h+'px')}
 fitVH();addEventListener('resize',fitVH);if(window.visualViewport)visualViewport.addEventListener('resize',fitVH);addEventListener('orientationchange',()=>setTimeout(fitVH,300));
-const show=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.body.classList.toggle('game',id==='s-swipe');fitVH();$('top').hidden=NOTOP.includes(id);$('foot').hidden=id==='s-swipe';window.scrollTo(0,0)};
+const show=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.body.classList.toggle('game',id==='s-swipe');fitVH();$('top').hidden=NOTOP.includes(id);$('foot').hidden=id==='s-swipe';window.scrollTo(0,0);if(id==='s-welcome'&&typeof drawNow==='function')try{drawNow()}catch(e){}};
 
 const DEFAULT_KEY='d9fff6a8ebc521ac94d1515cb6b16b54';
 let KEY=store.get('fad-key')||DEFAULT_KEY;
@@ -1138,6 +1152,26 @@ const thumb=p=>p?`<img src="${IMG}w92${esc(p)}" alt="" loading="lazy">`:'<span c
 const tmdbUrl=f=>'https://www.themoviedb.org/movie/'+encodeURIComponent(f.id)+'?language=pt-PT';
 const liAv=(f,ps,extra)=>`<li data-id="${f.id}"><a class="cov" href="${esc(tmdbUrl(f))}" target="_blank" rel="noopener" aria-label="Abrir ${esc(f.t)} na TMDB">${thumb(f.p)}</a><div class="x"><strong>${esc(f.t)}</strong><span>${esc(extra)}</span><div class="mav">${ps.map(q=>`<span class="av">${avHTML(q)}</span>`).join('')}</div></div></li>`;
 const li=(f,extra)=>`<li data-id="${f.id}"><a class="cov" href="${esc(tmdbUrl(f))}" target="_blank" rel="noopener" aria-label="Abrir ${esc(f.t)} na TMDB">${thumb(f.p)}</a><div class="x"><strong>${esc(f.t)}</strong><span>${esc(extra||f.y)}</span></div></li>`;
+/* ---------- em exibição cá em casa ---------- */
+const nowKey=()=>'fad-now:'+teamKey();
+const getNow=()=>{try{return store.get(nowKey())||null}catch(e){return null}};
+function setNow(f,fromSync){const k=nowKey();if(f)store.set(k,f);else try{localStorage.removeItem(k)}catch(e){}
+  if(!fromSync&&synced()&&FB.saveNow)FB.saveNow(f||null);drawNow()}
+async function nowFill(f){if(f.b)return f;try{const d=await api('/movie/'+f.id,{});return{...f,b:d.backdrop_path||null,g:f.g&&f.g.length?f.g:(d.genres||[]).map(x=>String(x.id))}}catch(e){return f}}
+async function startNow(f){const o={id:f.id,t:f.t,y:f.y,p:f.p,b:f.b||null,g:f.g||[],d:f.d||'',r:f.r??null,c:0,at:Date.now()};setNow(o);const full=await nowFill(o);if(full.b!==o.b){const cur=getNow();if(cur&&cur.id===o.id)setNow({...cur,b:full.b})}}
+const SEATS=(()=>{let h='';const row=(y,w,hgt,n,fill)=>{const gap=1000/n;for(let i=0;i<n;i++){const x=i*gap+(y%2?gap/2:0)-gap/2;h+=`<path d="M${x+6} ${y+hgt}V${y+12}q0-12 12-12h${w-24}q12 0 12 12V${y+hgt}z" fill="${fill}"/>`}};
+  row(30,70,90,13,'#2a0b0b');row(95,96,120,10,'#170505');return `<svg class="seats" viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true">${h}</svg>`})();
+function sinceTxt(t){const d=Math.floor((Date.now()-(t||Date.now()))/864e5);return d<=0?'Começaram hoje':d===1?'Começaram ontem':`Começaram há ${d} dias`}
+function drawNow(){const box=$('nowBox');if(!box)return;const f=getNow();
+  if(!f){box.innerHTML=`<button class="nowadd" id="nowAdd">🍿 Já estamos a ver um filme</button>`;$('nowAdd').onclick=()=>openAdd('now');return}
+  const img=f.b?IMG+'w780'+f.b:f.p?IMG+'w500'+f.p:'';
+  box.innerHTML=`<div class="cine" role="img" aria-label="${esc(f.t)} no ecrã do nosso cinema"><div class="val"></div><div class="lbl2">EM EXIBIÇÃO</div><div class="scr" style="${img?`background-image:url('${esc(img)}')`:''}"></div><div class="beam"></div><div class="cur l"></div><div class="cur r"></div>${SEATS}</div>
+  <div class="nowi"><div class="k">Em exibição cá em casa · ${esc(sinceTxt(f.at))}</div><div class="t">${esc(f.t)}</div>
+  <div class="acts"><button class="btn" id="nowDone" style="min-height:46px">Acabámos de ver · avaliar</button></div>
+  <div class="acts"><button class="linkbtn" id="nowInfo">Detalhes</button><button class="linkbtn" id="nowSwap">Trocar filme</button><button class="linkbtn" id="nowOff">Tirar do ecrã</button></div></div>`;
+  $('nowDone').onclick=()=>{const g=getNow();if(!g)return;addSeen(g);setNow(null);openRate(g.id)};
+  $('nowInfo').onclick=()=>openSyn(f);$('nowSwap').onclick=()=>openAdd('now');
+  $('nowOff').onclick=()=>{if(confirm('Tirar "'+f.t+'" do ecrã? Não vai para "Nossos filmes".'))setNow(null)}}
 function showPick(f,auto){picked=f;histPick(f);$('pickK').textContent=auto?'Os dois deram Super ♥':'Esta noite veem';$('pick').textContent=f.t;
   $('pickInfo').textContent=[f.y,f.g.slice(0,2).map(g=>GEN[g]).join(', ')].filter(Boolean).join(' · ');
   $('pickImg').src=f.p?IMG+'w185'+f.p:'';$('pickImg').hidden=!f.p;$('pickA').href=tmdbUrl(f);$('ticket').hidden=false;$('watched').hidden=false;$('watched').textContent='Já vimos'}
@@ -1176,6 +1210,7 @@ function results(){$('mpop').hidden=true;
 }
 $('lists').onclick=e=>{if(e.target.closest('a'))return;const l=e.target.closest('li[data-id]');if(!l)return;const f=decks[0].find(x=>String(x.id)===l.dataset.id);if(f)openSyn(f)};
 $('whereBtn').onclick=()=>{if(picked)openSyn(picked)};
+$('nowBtn').onclick=()=>{if(!picked)return;startNow(picked);mine();show('s-welcome');toast('Bom filme! Fica no ecrã até acabarem.')};
 function rollPick(){if(matches.length)showPick(matches[Math.floor(Math.random()*matches.length)],false)}$('roll').onclick=rollPick;
 $('watched').onclick=()=>{if(!picked)return;addSeen(picked);$('watched').textContent='Visto ✓';openRate(picked.id)};
 $('again').onclick=()=>{mine();show('s-setup')};
@@ -1394,14 +1429,16 @@ $('rDel').onclick=()=>{delSeen(rId);$('rate').hidden=true;if($('s-seen').classLi
 $('rLater').onclick=()=>{$('rate').hidden=true;if($('s-seen').classList.contains('on'))renderSeen()};
 /* adicionar filme à mão */
 let adT=null,adRes=[];
-$('addFilm').onclick=()=>{setTeam();$('adQ').value='';$('adList').innerHTML='<p class="small">Escreve o nome do filme.</p>';$('addS').hidden=false;setTimeout(()=>$('adQ').focus(),50)};
+let addMode='seen';function openAdd(m){addMode=m;$('adT').textContent=m==='now'?'O que estão a ver?':'Adicionar filme';setTeam();$('adQ').value='';$('adList').innerHTML='<p class="small">Escreve o nome do filme.</p>';$('addS').hidden=false;setTimeout(()=>$('adQ').focus(),50)}
+$('addFilm').onclick=()=>openAdd('seen');
 $('adX').onclick=()=>{$('addS').hidden=true};
 $('addS').onclick=e=>{if(e.target.id==='addS')$('addS').hidden=true};
 $('adQ').oninput=()=>{clearTimeout(adT);const q=$('adQ').value.trim();if(q.length<2){$('adList').innerHTML='<p class="small">Escreve o nome do filme.</p>';return}
   adT=setTimeout(async()=>{try{const d=await api('/search/movie',{query:q,include_adult:'false'});if($('adQ').value.trim()!==q)return;adRes=d.results.slice(0,12).map(m=>norm(m));const have=seenMap();
-    $('adList').innerHTML=adRes.length?adRes.map((f,i)=>`<button data-i="${i}">${f.p?`<img src="${IMG}w92${esc(f.p)}" alt="">`:'<span class="ph"></span>'}<b>${esc(f.t)}<span class="small" style="display:block;font-weight:400">${esc(f.y)}</span></b><em>${have.has(String(f.id))?'Já está':'Adicionar'}</em></button>`).join(''):'<p class="small">Não encontrei nenhum filme com esse nome.</p>'}
+    $('adList').innerHTML=adRes.length?adRes.map((f,i)=>`<button data-i="${i}">${f.p?`<img src="${IMG}w92${esc(f.p)}" alt="">`:'<span class="ph"></span>'}<b>${esc(f.t)}<span class="small" style="display:block;font-weight:400">${esc(f.y)}</span></b><em>${addMode==='now'?'Pôr no ecrã':have.has(String(f.id))?'Já está':'Adicionar'}</em></button>`).join(''):'<p class="small">Não encontrei nenhum filme com esse nome.</p>'}
   catch(e){$('adList').innerHTML='<p class="small">Sem ligação. Tenta outra vez.</p>'}},350)};
 $('adList').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const f=adRes[+b.dataset.i];if(!f)return;
+  if(addMode==='now'){$('addS').hidden=true;startNow(f);show('s-welcome');return}
   addSeen(f);$('addS').hidden=true;renderSeen();openRate(f.id)};
 
 /* notas pedidas à distância: ver se já chegaram */
@@ -1430,11 +1467,12 @@ $('cfNo').onclick=()=>{$('cfm').hidden=true;document.querySelectorAll('.swr').fo
 $('cfm').onclick=e=>{if(e.target.id==='cfm')$('cfNo').click()};
 
 /* ---------- atualizar sozinho para a versão mais recente ---------- */
-const VER='6.3';
+const VER='6.4';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v.v&&v.v!==VER&&!sessionStorage.getItem('fad-up'+v.v)){sessionStorage.setItem('fad-up'+v.v,1);location.replace(BASE+'?v='+encodeURIComponent(v.v)+location.hash)}}).catch(()=>{});
 
 /* ---------- conta Google (Firebase) ---------- */
 window.APP={
+  nowSync(f){if(mode!=='local')return;setNow(f||null,true)},
   hist(l){store.set('fad-hist:c:'+window._cid,l.slice(-200));if($('s-hist').classList.contains('on'))renderHist()},
   want(map){store.set('fad-want:c:'+window._cid,[...map]);if(team==='c:'+window._cid&&$('s-seen').classList.contains('on'))renderWant()},
   films(map){const k='fad-seen:c:'+window._cid;store.set(k,[...map]);if(team==='c:'+window._cid){updSeenBtn();if($('s-seen').classList.contains('on')&&$('rate').hidden&&$('slot').hidden)renderSeen()}},
@@ -1562,6 +1600,7 @@ try{
   FB.saveMyTop=(arr,strict)=>{const pr=setDoc(doc(db,'profiles',FB.user.uid),{top5:arr.map(x=>x||null),name:(FB.user.displayName||'')},{merge:true});return strict?pr:pr.catch(rep)};
   let otherUnsub=null,otherUid=null;
   FB.saveProfile=p=>setDoc(doc(db,'couples',window._cid,'data','profile'),p,{merge:true}).catch(rep);
+  FB.saveNow=f=>setDoc(doc(db,'couples',window._cid,'data','now'),{f:f||null,at:Date.now()}).catch(rep);
   function watch(cid,first){stop();window._cid=cid;
     unsub.push(onSnapshot(cref(),s=>{const d=s.data()||{};FB.type=d.type||'duo';FB.max=d.max||2;if(FB.list&&FB.list[cid]!==FB.type&&(d.members||[]).includes(FB.user.uid)){FB.list[cid]=FB.type;setDoc(doc(db,'users',FB.user.uid),{list:FB.list},{merge:true}).catch(()=>{})}FB.members=(d.members||[]).length;FB.meIdx=Math.max(0,(d.members||[]).indexOf(FB.user&&FB.user.uid));if(FB.type==='group'&&window.GSEAT&&window.GSEAT[FB.user.uid]!=null)FB.meIdx=window.GSEAT[FB.user.uid];
       const o=(d.members||[]).find(x=>x!==FB.user.uid);if(o&&o!==otherUid){otherUid=o;if(otherUnsub)otherUnsub();otherUnsub=onSnapshot(doc(db,'profiles',o),p=>{A().otherTop(p.exists()&&p.data().top5||[])},e=>rep(e));unsub.push(()=>{otherUnsub&&otherUnsub();otherUnsub=null;otherUid=null})}A().state()},()=>{}));
@@ -1571,6 +1610,7 @@ try{
     unsub.push(onSnapshot(collection(db,'couples',cid,'films'),s=>{const m=new Map();s.forEach(d=>{const v=d.data();delete v.up;m.set(d.id,v)});A().films(m)},()=>{}));
     unsub.push(onSnapshot(doc(db,'profiles',FB.user.uid),s=>{if(s.exists()&&s.data().top5)A().myTop(s.data().top5)},()=>{}));
     unsub.push(onSnapshot(doc(db,'couples',cid,'data','profile'),s=>{if(s.exists())A().profile(s.data())},e=>rep(e)));
+    unsub.push(onSnapshot(doc(db,'couples',cid,'data','now'),s=>{if(s.exists()||!s.metadata.fromCache)A().nowSync(s.exists()?s.data().f:null)},e=>rep(e)));
     if(first)A().firstSync(first);A().state()}
   FB.diag=async()=>{const out=[],t=async(n,f)=>{try{await f();out.push('✓ '+n)}catch(e){out.push('✗ '+n+' — '+(e.code||e.message))}};
     const uid=FB.user&&FB.user.uid;if(!uid)return ['✗ Não tens sessão iniciada'];
