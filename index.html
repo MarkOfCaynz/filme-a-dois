@@ -20,7 +20,12 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 #s-welcome.cm .welcome{justify-content:flex-start;padding:0;position:relative;z-index:1;min-height:calc(var(--vh,1vh)*100)}
-#s-welcome.cm #nowBox{flex:1;display:flex;flex-direction:column;align-items:center;padding-top:calc(env(safe-area-inset-top) + 15vh)}
+#s-welcome.cm #nowBox{position:fixed;inset:0;z-index:1;max-width:none!important;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 40px) 16px 24vh}
+#s-welcome.cm #nowBox>.cmscr{max-width:560px}
+html.cmlock,body.cmon{overflow:hidden;overscroll-behavior:none;height:100%}
+.cmtitle{width:100%;max-width:560px;display:flex;justify-content:center;align-items:flex-end;min-height:64px;margin-bottom:18px}
+.cmtitle img{max-width:72%;max-height:84px;object-fit:contain;filter:drop-shadow(0 4px 18px rgba(0,0,0,.7))}
+.cmtitle h2{font:italic 800 clamp(30px,9vw,44px)/1.05 'Playfair Display',serif;color:#f3e7d8;text-align:center;text-shadow:0 0 30px rgba(255,232,200,.18)}
 .cmback{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:12px;z-index:3;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:rgba(255,255,255,.06);color:rgba(243,231,216,.7);display:grid;place-items:center}.cmback svg{width:22px;height:22px}
 .cmrate{margin-top:22px;min-height:44px;background:none;color:rgba(243,231,216,.55);font-size:14px;font-weight:500;letter-spacing:.2px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(243,231,216,.25)}
 .nowmini{width:100%}.nowmini>button{width:100%;display:flex;align-items:center;gap:12px;padding:8px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:inherit;text-align:left;min-height:64px}
@@ -582,7 +587,7 @@ body.game .foot{display:none}
   <div class="row"><button class="ghost" id="seenBack">Voltar</button></div>
 </section>
 
-<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · <a href="privacidade.html" style="color:inherit">Privacidade</a> · <a href="termos.html" style="color:inherit">Termos</a> · Versão 6.7</p>
+<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · <a href="privacidade.html" style="color:inherit">Privacidade</a> · <a href="termos.html" style="color:inherit">Termos</a> · Versão 6.8</p>
 </div>
 
 <!-- DETALHE DO FILME -->
@@ -729,7 +734,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const NOTOP=['s-welcome','s-swipe','s-hand','s-load','s-me'];
 function fitVH(){const h=window.visualViewport?Math.round(visualViewport.height):innerHeight;document.documentElement.style.setProperty('--vh',h+'px')}
 fitVH();addEventListener('resize',fitVH);if(window.visualViewport)visualViewport.addEventListener('resize',fitVH);addEventListener('orientationchange',()=>setTimeout(fitVH,300));
-const show=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.body.classList.toggle('game',id==='s-swipe');fitVH();$('top').hidden=NOTOP.includes(id);$('foot').hidden=id==='s-swipe';window.scrollTo(0,0);document.body.classList.remove('cmon');if(id==='s-welcome'&&typeof drawNow==='function')try{drawNow()}catch(e){}};
+const show=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.body.classList.toggle('game',id==='s-swipe');fitVH();$('top').hidden=NOTOP.includes(id);$('foot').hidden=id==='s-swipe';window.scrollTo(0,0);document.body.classList.remove('cmon');document.documentElement.classList.remove('cmlock');if(id==='s-welcome'&&typeof drawNow==='function')try{drawNow()}catch(e){}};
 
 const DEFAULT_KEY='d9fff6a8ebc521ac94d1515cb6b16b54';
 let KEY=store.get('fad-key')||DEFAULT_KEY;
@@ -1183,13 +1188,15 @@ const nowKey=()=>'fad-now:'+teamKey();
 const getNow=()=>{try{return store.get(nowKey())||null}catch(e){return null}};
 function setNow(f,fromSync){const k=nowKey();if(f)store.set(k,f);else try{localStorage.removeItem(k)}catch(e){}
   if(!fromSync&&synced()&&FB.saveNow)FB.saveNow(f||null);drawNow()}
+async function nowLogo(f){try{const d=await api('/movie/'+f.id+'/images',{include_image_language:'pt,en,null'});const L=(d.logos||[]).filter(x=>x.file_path);
+  const pick=L.find(x=>x.iso_639_1==='pt')||L.find(x=>x.iso_639_1==='en')||L.find(x=>!x.iso_639_1)||L[0];return pick?pick.file_path:''}catch(e){return null}}
 async function nowFill(f){if(f.b)return f;try{const d=await api('/movie/'+f.id,{});return{...f,b:d.backdrop_path||null,g:f.g&&f.g.length?f.g:(d.genres||[]).map(x=>String(x.id))}}catch(e){return f}}
 async function startNow(f){const o={id:f.id,t:f.t,y:f.y,p:f.p,b:f.b||null,g:f.g||[],d:f.d||'',r:f.r??null,c:0,at:Date.now()};setNow(o);const full=await nowFill(o);if(full.b!==o.b){const cur=getNow();if(cur&&cur.id===o.id)setNow({...cur,b:full.b})}}
 const SEATS=(()=>{let h='';const row=(y,hgt,n,fill,off)=>{const gap=1000/n,w=gap*.84;for(let k=-1;k<=n;k++){const x=k*gap+off;h+=`<path d="M${x} ${y+hgt}V${y+hgt*.18}q0-${hgt*.18} ${hgt*.18}-${hgt*.18}h${w-hgt*.36}q${hgt*.18} 0 ${hgt*.18} ${hgt*.18}V${y+hgt}z" fill="${fill}"/><path d="M${x+hgt*.12} ${y+2}h${w-hgt*.24}" stroke="rgba(255,214,170,.07)" stroke-width="3"/>`}};
   row(0,120,15,'#140707',0);row(110,170,10,'#0d0404',50);row(260,240,6,'#080202',-30);return `<svg class="seats" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${h}</svg>`})();
 function sinceTxt(t){const d=Math.floor((Date.now()-(t||Date.now()))/864e5);return d<=0?'Começaram hoje':d===1?'Começaram ontem':`Começaram há ${d} dias`}
-let cmView=true;
-function drawNow(){const box=$('nowBox');if(!box)return;const f=getNow(),cm=!!f&&cmView;$('s-welcome').classList.toggle('cm',cm);document.body.classList.toggle('cmon',cm&&$('s-welcome').classList.contains('on'));
+let cmView=true;document.addEventListener('touchmove',e=>{if(document.body.classList.contains('cmon'))e.preventDefault()},{passive:false});
+function drawNow(){const box=$('nowBox');if(!box)return;const f=getNow(),cm=!!f&&cmView;$('s-welcome').classList.toggle('cm',cm);const on=cm&&$('s-welcome').classList.contains('on');document.body.classList.toggle('cmon',on);document.documentElement.classList.toggle('cmlock',on);
   if(!f){box.innerHTML=`<button class="nowadd" id="nowAdd" style="display:flex;align-items:center;justify-content:center;gap:8px"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h14l-1.6 11.2a1 1 0 0 1-1 .8H7.6a1 1 0 0 1-1-.8z"/><path d="M9.5 9l.6 12M14.5 9l-.6 12"/><path d="M6 9a2.4 2.4 0 0 1 2.6-3.6A3 3 0 0 1 14 4.6a2.6 2.6 0 0 1 4.3 2.2A2.2 2.2 0 0 1 18 9"/></svg>Já estamos a ver um filme</button>`;$('nowAdd').onclick=()=>openAdd('now');return}
   const img=f.b?IMG+'w780'+f.b:f.p?IMG+'w500'+f.p:'';
   if(!cm){box.innerHTML=`<div class="nowmini"><button id="nowGo"><span class="th" style="${img?`background-image:url('${esc(img)}')`:''}"></span><span class="tx"><small>Em exibição cá em casa</small><b>${esc(f.t)}</b></span></button><div class="acts"><button class="linkbtn" id="nowSwap">Trocar filme</button><button class="linkbtn" id="nowOff">Tirar do ecrã</button></div></div>`;
@@ -1197,9 +1204,11 @@ function drawNow(){const box=$('nowBox');if(!box)return;const f=getNow(),cm=!!f&
     $('nowOff').onclick=()=>{if(confirm('Tirar "'+f.t+'" do ecrã? Não vai para "Nossos filmes".'))setNow(null)};return}
   box.innerHTML=`<div class="cmbg" aria-hidden="true"><div class="cl"></div><div class="cr"></div><div class="beam"></div>${SEATS}</div>
   <button class="cmback" id="nowBack" aria-label="Voltar ao início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+ <div class="cmtitle">${f.l?`<img src="${esc(IMG+'w500'+f.l)}" alt="${esc(f.t)}">`:`<h2>${esc(f.t)}</h2>`}</div>
   <div class="cmscr" role="img" aria-label="${esc(f.t)} no ecrã" style="${img?`background-image:url('${esc(img)}')`:''}"></div>
   <button class="cmrate" id="nowDone">Avaliar este filme</button>`;
   $('nowBack').onclick=()=>{cmView=false;drawNow();window.scrollTo(0,0)};
+  if(f.l===undefined&&!window._logoBusy){window._logoBusy=1;nowLogo(f).then(l=>{window._logoBusy=0;if(l===null)return;const cur=getNow();if(cur&&cur.id===f.id)setNow({...cur,l})})}
   $('nowDone').onclick=()=>{const g=getNow();if(!g)return;addSeen(g);setNow(null);cmView=true;openRate(g.id)}}
 function showPick(f,auto){picked=f;histPick(f);$('pickK').textContent=auto?'Os dois deram Super ♥':'Esta noite veem';$('pick').textContent=f.t;
   $('pickInfo').textContent=[f.y,f.g.slice(0,2).map(g=>GEN[g]).join(', ')].filter(Boolean).join(' · ');
@@ -1496,7 +1505,7 @@ $('cfNo').onclick=()=>{$('cfm').hidden=true;document.querySelectorAll('.swr').fo
 $('cfm').onclick=e=>{if(e.target.id==='cfm')$('cfNo').click()};
 
 /* ---------- atualizar sozinho para a versão mais recente ---------- */
-const VER='6.7';
+const VER='6.8';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v.v&&v.v!==VER&&!sessionStorage.getItem('fad-up'+v.v)){sessionStorage.setItem('fad-up'+v.v,1);location.replace(BASE+'?v='+encodeURIComponent(v.v)+location.hash)}}).catch(()=>{});
 
 /* ---------- conta Google (Firebase) ---------- */
