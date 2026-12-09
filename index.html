@@ -11,14 +11,17 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,700;1,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,700;1,800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Identidade Filme a2: sala de cinema escura, veludo, pipocas.
    Paleta: #5B0A0A primária · #E03A3A ação · #F7E6D0 texto · #0B0606 fundo · #C9A46A acento
-   Tipografia: Playfair Display (títulos) + Inter (interface) */
+   Tipografia: Playfair Display (títulos) + Instrument Sans (interface) */
 :root{--bg:#0b0606;--bg2:#160b0b;--prim:#5b0a0a;--red:#e03a3a;--red2:#a81d1d;--cream:#f7e6d0;--gold:#c9a46a;--soft:#b49e92;--line:rgba(201,164,106,.22);--card:rgba(255,255,255,.04)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
+.btn,.ghost,a.btn{border-radius:14px}
+.ico{width:22px;height:22px;display:inline-block;vertical-align:-5px}
+.legal{font-size:12px;opacity:.75;margin-top:6px}.legal a{color:inherit}
 .cine{position:relative;width:100%;aspect-ratio:16/11;border-radius:20px;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#2a0707 0%,#120303 55%,#070101 100%);box-shadow:0 20px 50px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.06)}
 .cine .val{position:absolute;left:0;right:0;top:0;height:13%;background:repeating-linear-gradient(90deg,#8e1414 0 14px,#5c0909 14px 28px);box-shadow:0 6px 14px rgba(0,0,0,.6);border-bottom:3px solid #c9a46a;z-index:3}
 .cine .scr{position:absolute;left:19%;right:19%;top:17%;height:46%;border-radius:4px;background:#000 center/cover no-repeat;box-shadow:0 0 0 3px #1b0505,0 0 40px rgba(255,236,200,.35),0 0 120px rgba(255,236,200,.18);z-index:1}
@@ -28,7 +31,7 @@
 .cine .cur.l{left:0;border-radius:0 0 60% 0;transform-origin:top left;animation:curl 1.2s ease-out both}.cine .cur.r{right:0;border-radius:0 0 0 60%;transform-origin:top right;animation:curr 1.2s ease-out both}
 @keyframes curl{from{width:52%}to{width:22%}}@keyframes curr{from{width:52%}to{width:22%}}
 .cine .seats{position:absolute;left:-2%;right:-2%;bottom:-2%;height:34%;z-index:4}
-.cine .lbl2{position:absolute;left:0;right:0;top:3.4%;z-index:5;font:600 11px/1 Inter,sans-serif;letter-spacing:.5px;color:#f3e4c4;text-align:center}
+.cine .lbl2{position:absolute;left:0;right:0;top:3.4%;z-index:5;font:600 11px/1 Instrument Sans,sans-serif;letter-spacing:.5px;color:#f3e4c4;text-align:center}
 .nowi{margin-top:14px;text-align:center}.nowi .k{font-size:13px;opacity:.75}.nowi .t{font:italic 700 26px/1.15 'Playfair Display',serif;margin-top:4px}.nowi .acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .nowadd{width:100%;min-height:52px;border:1px dashed rgba(255,255,255,.22);border-radius:14px;background:rgba(255,255,255,.03);color:inherit;font:inherit;font-size:15px}
 @media (prefers-reduced-motion:reduce){.cine .cur{animation:none}}
@@ -39,12 +42,12 @@
 @keyframes mpop{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
 .mav{display:flex;margin-top:6px}.mav .av{width:26px;height:26px;font-size:12px;border-width:2px;margin-right:-6px}
 .gav{position:relative;width:44px!important;height:44px!important;padding:0!important;flex:none}.gav .cam2{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;background:var(--red);display:grid;place-items:center;color:#fff}.gav .cam2 svg{width:12px;height:12px}
-.wlist{display:grid;gap:8px;margin-top:14px;max-height:46vh;overflow:auto}.wlist button{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;font:inherit;font-size:18px;text-align:left;min-height:56px}.wlist .av{width:38px;height:38px;font-size:17px}.grow input[readonly]{opacity:.75}#whoName{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--cream);padding:0 14px;font:600 18px Inter,sans-serif;box-sizing:border-box}.grow .mine{font-size:12px;opacity:.7;margin-left:6px;white-space:nowrap}
+.wlist{display:grid;gap:8px;margin-top:14px;max-height:46vh;overflow:auto}.wlist button{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;font:inherit;font-size:18px;text-align:left;min-height:56px}.wlist .av{width:38px;height:38px;font-size:17px}.grow input[readonly]{opacity:.75}#whoName{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--cream);padding:0 14px;font:600 18px Instrument Sans,sans-serif;box-sizing:border-box}.grow .mine{font-size:12px;opacity:.7;margin-left:6px;white-space:nowrap}
 .acclist{display:grid;gap:8px;margin-top:10px}.acclist button{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;font:inherit;text-align:left;min-height:56px}.acclist button[aria-pressed=true]{border-color:var(--cream);background:rgba(255,255,255,.1)}.acclist i{font-style:normal;font-size:22px}.acclist b{flex:1;font-size:17px}.acclist span{font-size:13px;opacity:.7}.invbox{margin-top:18px;padding:14px;border-radius:14px;background:rgba(255,255,255,.06)}
 #welAcc{width:100%}
 html,body{min-height:100%}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{margin:0;color:var(--cream);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;background:var(--bg)}
+body{margin:0;color:var(--cream);font:16px/1.5 Instrument Sans,system-ui,sans-serif;overflow-x:clip;background:var(--bg)}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(90% 50% at 50% 0,rgba(91,10,10,.55),transparent 70%),radial-gradient(80% 40% at 50% 105%,rgba(91,10,10,.45),transparent 70%)}
 h1,h2,h3,.big{font-family:"Playfair Display",Georgia,serif;font-weight:700;line-height:1.12;margin:0}
 button,input{font:inherit;color:inherit}
@@ -314,7 +317,7 @@ body.game .foot{display:none}
 .plank{position:relative;height:22px;margin:0 -16px;background:linear-gradient(180deg,#7a4e2c 0,#5d3a1f 35%,#3e2512 100%);box-shadow:0 -2px 0 #9a6a3d inset,0 10px 18px rgba(0,0,0,.7)}
 .plank::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 1px,transparent 1px 13px),repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 3px,transparent 3px 37px)}
 .tags5{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;padding:0 18px}
-.tags5 span{justify-self:center;margin-top:4px;min-width:22px;height:14px;padding:0 5px;border-radius:2px;background:#f3e6c9;color:#2a1508;font:700 10px/14px Inter,sans-serif;text-align:center;box-shadow:0 1px 1px rgba(0,0,0,.4)}
+.tags5 span{justify-self:center;margin-top:4px;min-width:22px;height:14px;padding:0 5px;border-radius:2px;background:#f3e6c9;color:#2a1508;font:700 10px/14px Instrument Sans,sans-serif;text-align:center;box-shadow:0 1px 1px rgba(0,0,0,.4)}
 .pick{display:grid;gap:6px;max-height:50vh;overflow:auto;margin-top:12px}
 .pick button{display:flex;align-items:center;gap:12px;min-height:60px;padding:6px 10px;border-radius:12px;background:var(--card);border:1px solid rgba(255,255,255,.06);text-align:left}
 .pick img,.pick .ph{width:34px;height:51px;border-radius:4px;object-fit:cover;flex:none;background:var(--card)}
@@ -518,7 +521,7 @@ body.game .foot{display:none}
   <svg class="mheart" id="mHeart" viewBox="0 0 150 130" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a52"/><stop offset="1" stop-color="#9e1515"/></linearGradient><filter id="gl"><feGaussianBlur stdDeviation="8"/></filter></defs><path d="M75 118S18 84 12 50C7 24 26 8 46 8c13 0 22 7 29 18C82 15 91 8 104 8c20 0 39 16 34 42-6 34-63 68-63 68z" fill="#e03a3a" opacity=".45" filter="url(#gl)"/><path d="M75 118S18 84 12 50C7 24 26 8 46 8c13 0 22 7 29 18C82 15 91 8 104 8c20 0 39 16 34 42-6 34-63 68-63 68z" fill="url(#hg)"/><path d="M52 62l16 15 30-32" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g fill="#c9a46a"><path d="M14 16l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M134 92l1.5 4.5 4.5 1.5-4.5 1.5-1.5 4.5-1.5-4.5-4.5-1.5 4.5-1.5z"/></g></svg>
   <h1 id="resT"></h1>
   <p id="resP"></p>
-  <div class="mcard" id="ticket" hidden><a class="cov" id="pickA" target="_blank" rel="noopener" aria-label="Abrir na TMDB"><img id="pickImg" alt=""></a><div><div class="k" id="pickK"></div><div class="big" id="pick"></div><div id="pickInfo"></div><button class="btn" id="whereBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>Ver onde ver</button><button class="btn" id="nowBtn" style="margin:10px 0 0 6px;min-height:42px;font-size:14px;padding:0 14px;background:var(--gold);color:#1a0c0a">🍿 Vamos ver este</button><button class="ghost" id="watched" style="min-height:42px;font-size:14px;padding:0 14px;margin:10px 0 0 6px">Já vimos</button><button class="ghost" id="storyBtn" style="min-height:42px;font-size:14px;padding:0 14px;margin:10px 0 0 6px">Partilhar</button></div></div>
+  <div class="mcard" id="ticket" hidden><a class="cov" id="pickA" target="_blank" rel="noopener" aria-label="Abrir na TMDB"><img id="pickImg" alt=""></a><div><div class="k" id="pickK"></div><div class="big" id="pick"></div><div id="pickInfo"></div><button class="btn" id="whereBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>Ver onde ver</button><button class="btn" id="nowBtn" style="margin:10px 0 0 6px;min-height:42px;font-size:14px;padding:0 14px;background:var(--gold);color:#1a0c0a"><svg class="ico" style="width:18px;height:18px;vertical-align:-4px;margin-right:6px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h14l-1.6 11.2a1 1 0 0 1-1 .8H7.6a1 1 0 0 1-1-.8z"/><path d="M9.5 9l.6 12M14.5 9l-.6 12"/><path d="M6 9a2.4 2.4 0 0 1 2.6-3.6A3 3 0 0 1 14 4.6a2.6 2.6 0 0 1 4.3 2.2A2.2 2.2 0 0 1 18 9"/></svg>Vamos ver este</button><button class="ghost" id="watched" style="min-height:42px;font-size:14px;padding:0 14px;margin:10px 0 0 6px">Já vimos</button><button class="ghost" id="storyBtn" style="min-height:42px;font-size:14px;padding:0 14px;margin:10px 0 0 6px">Partilhar</button></div></div>
   <div id="lists" style="width:100%;text-align:left"></div>
   <div class="row"><button class="btn" id="roll">Sortear um</button></div>
   <div class="sharebox" id="backBox" hidden><h3 id="backT">Enviar resultado</h3><p id="backP"></p><div class="shares" id="backShare"></div></div>
@@ -559,7 +562,7 @@ body.game .foot{display:none}
   <div class="row"><button class="ghost" id="seenBack">Voltar</button></div>
 </section>
 
-<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 6.4</p>
+<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · <a href="privacidade.html" style="color:inherit">Privacidade</a> · <a href="termos.html" style="color:inherit">Termos</a> · Versão 6.5</p>
 </div>
 
 <!-- DETALHE DO FILME -->
@@ -783,11 +786,11 @@ $('openHist').onclick=()=>{renderHist();show('s-hist')};$('hBack').onclick=()=>{
 
 /* partilhar nos Stories */
 async function makeStory(f){const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-  try{await document.fonts.load('italic 800 80px "Playfair Display"');await document.fonts.load('700 60px "Playfair Display"');await document.fonts.load('600 40px Inter')}catch(e){}
+  try{await document.fonts.load('italic 800 80px "Playfair Display"');await document.fonts.load('700 60px "Playfair Display"');await document.fonts.load('600 40px "Instrument Sans"')}catch(e){}
   let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#3a0a0c');g.addColorStop(.55,'#160808');g.addColorStop(1,'#0b0606');x.fillStyle=g;x.fillRect(0,0,W,H);
   g=x.createRadialGradient(W/2,560,50,W/2,560,760);g.addColorStop(0,'rgba(224,58,58,.35)');g.addColorStop(1,'rgba(224,58,58,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
   const load=src=>new Promise(r=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
-  x.textAlign='center';x.fillStyle='#c9a46a';x.font='600 40px Inter, sans-serif';x.fillText('ESTA NOITE VEMOS',W/2,190);
+  x.textAlign='center';x.fillStyle='#c9a46a';x.font='600 40px Instrument Sans, sans-serif';x.fillText('ESTA NOITE VEMOS',W/2,190);
   const pw=640,ph=960,px=(W-pw)/2,py=250;
   const im=f.p?await load(IMG+'w780'+f.p):null;
   x.save();x.shadowColor='rgba(0,0,0,.7)';x.shadowBlur=60;x.shadowOffsetY=30;x.beginPath();x.roundRect(px,py,pw,ph,28);x.fillStyle='#1d1010';x.fill();x.restore();
@@ -796,10 +799,10 @@ async function makeStory(f){const W=1080,H=1920,c=document.createElement('canvas
   x.fillStyle='#f7e6d0';x.font='700 76px "Playfair Display", serif';
   const words=f.t.split(' '),lines=[];let ln='';for(const w of words){const t=ln?ln+' '+w:w;if(x.measureText(t).width>W-160&&ln){lines.push(ln);ln=w}else ln=t}lines.push(ln);
   let ty=py+ph+120;lines.slice(0,2).forEach(l=>{x.fillText(l,W/2,ty);ty+=86});
-  x.fillStyle='#b49e92';x.font='500 38px Inter, sans-serif';x.fillText([f.y,(f.g||[]).slice(0,2).map(k=>GEN[k]).filter(Boolean).join(' · ')].filter(Boolean).join(' · '),W/2,ty+6);
+  x.fillStyle='#b49e92';x.font='500 38px Instrument Sans, sans-serif';x.fillText([f.y,(f.g||[]).slice(0,2).map(k=>GEN[k]).filter(Boolean).join(' · ')].filter(Boolean).join(' · '),W/2,ty+6);
   const av=[photo(0),photo(1)];const ay=H-330;for(let i=0;i<2;i++){const cx=W/2+(i?60:-60),r=70;x.save();x.beginPath();x.arc(cx,ay,r,0,7);x.fillStyle='#2a1212';x.fill();x.lineWidth=6;x.strokeStyle='#e03a3a';x.stroke();x.clip();
     if(av[i]){const a=await load(av[i]);if(a)x.drawImage(a,cx-r,ay-r,r*2,r*2)}else{x.fillStyle='#f7e6d0';x.font='700 64px "Playfair Display", serif';x.fillText((names[i]||'?').charAt(0).toUpperCase(),cx,ay+22)}x.restore()}
-  x.fillStyle='#f7e6d0';x.font='600 42px Inter, sans-serif';x.fillText(names[0]+' & '+names[1],W/2,ay+130);
+  x.fillStyle='#f7e6d0';x.font='600 42px Instrument Sans, sans-serif';x.fillText(names[0]+' & '+names[1],W/2,ay+130);
   x.font='italic 800 64px "Playfair Display", serif';const wd=x.measureText('Filme a').width;x.textAlign='left';x.fillStyle='#e8c879';x.fillText('Filme a',W/2-wd/2-24,H-70);x.fillStyle='#e03a3a';x.font='italic 800 84px "Playfair Display", serif';x.fillText('2',W/2+wd/2-24,H-70);
   return await new Promise(r=>c.toBlob(r,'image/png'))}
 $('storyBtn').onclick=async()=>{if(!picked)return;const b=$('storyBtn');b.disabled=true;b.textContent='A criar…';
@@ -979,7 +982,10 @@ function render(){
   if(d[idx+2]&&d[idx+2].p){const im=new Image();im.src=IMG+'w500'+d[idx+2].p}
 }
 const FLY={n:[-600,0,-22],y:[600,0,22],s:[0,-800,0],v:[0,800,0]};
-function decide(a){
+const HAP=(()=>{let l=null;return()=>{try{if(navigator.vibrate&&/Android/i.test(navigator.userAgent)){navigator.vibrate(8);return}
+  if(!l){const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.id='hapS';i.tabIndex=-1;i.setAttribute('aria-hidden','true');i.style.cssText='position:fixed;left:-200px;top:0;opacity:0;pointer-events:none';l=document.createElement('label');l.htmlFor='hapS';l.setAttribute('aria-hidden','true');l.style.cssText=i.style.cssText;document.body.append(i,l)}l.click()}catch(e){}}})();
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button,a.btn,.chip,[role=button]'))HAP()},true);
+function decide(a){HAP();
   const d=decks[player],f=d[idx];if(!f)return;
   ch[player].set(f.id,a);hist.push(f.id);idx++;
   if(a==='v')addSeen(f);
@@ -1163,7 +1169,7 @@ const SEATS=(()=>{let h='';const row=(y,w,hgt,n,fill)=>{const gap=1000/n;for(let
   row(30,70,90,13,'#2a0b0b');row(95,96,120,10,'#170505');return `<svg class="seats" viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true">${h}</svg>`})();
 function sinceTxt(t){const d=Math.floor((Date.now()-(t||Date.now()))/864e5);return d<=0?'Começaram hoje':d===1?'Começaram ontem':`Começaram há ${d} dias`}
 function drawNow(){const box=$('nowBox');if(!box)return;const f=getNow();
-  if(!f){box.innerHTML=`<button class="nowadd" id="nowAdd">🍿 Já estamos a ver um filme</button>`;$('nowAdd').onclick=()=>openAdd('now');return}
+  if(!f){box.innerHTML=`<button class="nowadd" id="nowAdd" style="display:flex;align-items:center;justify-content:center;gap:8px"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h14l-1.6 11.2a1 1 0 0 1-1 .8H7.6a1 1 0 0 1-1-.8z"/><path d="M9.5 9l.6 12M14.5 9l-.6 12"/><path d="M6 9a2.4 2.4 0 0 1 2.6-3.6A3 3 0 0 1 14 4.6a2.6 2.6 0 0 1 4.3 2.2A2.2 2.2 0 0 1 18 9"/></svg>Já estamos a ver um filme</button>`;$('nowAdd').onclick=()=>openAdd('now');return}
   const img=f.b?IMG+'w780'+f.b:f.p?IMG+'w500'+f.p:'';
   box.innerHTML=`<div class="cine" role="img" aria-label="${esc(f.t)} no ecrã do nosso cinema"><div class="val"></div><div class="lbl2">EM EXIBIÇÃO</div><div class="scr" style="${img?`background-image:url('${esc(img)}')`:''}"></div><div class="beam"></div><div class="cur l"></div><div class="cur r"></div>${SEATS}</div>
   <div class="nowi"><div class="k">Em exibição cá em casa · ${esc(sinceTxt(f.at))}</div><div class="t">${esc(f.t)}</div>
@@ -1467,7 +1473,7 @@ $('cfNo').onclick=()=>{$('cfm').hidden=true;document.querySelectorAll('.swr').fo
 $('cfm').onclick=e=>{if(e.target.id==='cfm')$('cfNo').click()};
 
 /* ---------- atualizar sozinho para a versão mais recente ---------- */
-const VER='6.4';
+const VER='6.5';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v.v&&v.v!==VER&&!sessionStorage.getItem('fad-up'+v.v)){sessionStorage.setItem('fad-up'+v.v,1);location.replace(BASE+'?v='+encodeURIComponent(v.v)+location.hash)}}).catch(()=>{});
 
 /* ---------- conta Google (Firebase) ---------- */
@@ -1523,7 +1529,7 @@ function drawAcc(){const F=window.FB,box=$('accBox');if(!box)return;
   const isG=F&&F.type==='group';const st=!F?'loading':!F.ok?'off':!F.user?'out':!window._cid?'nocouple':F.members<2?'invite':'full';
   const gTitle=isG?'Grupo':'Conta a dois';if($('s-acc'))$('s-acc').querySelector('h1').textContent=window._cid?gTitle:'A tua conta';
   const guest=store.get('fad-entry')==='guest';$('goSetup').hidden=st==='out'&&!guest;
-  $('welAcc').innerHTML=st==='out'&&!guest?`<div class="entry"><button class="btn" id="welIn" style="min-height:56px;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;box-shadow:none">${GICON}Entrar com Google</button><button class="ghost" id="welGuest" style="min-height:50px">Continuar como convidado</button><p class="note">Como convidado nada fica guardado na conta: se apagares a app ou mudares de telemóvel, perdes os filmes, notas e fotos.</p></div>`:st==='out'||st==='off'?`<span class="small">Convidado · nada fica guardado · <button class="linkbtn" id="welLogin" style="min-height:0;padding:0">Entrar com Google</button></span>`:st==='full'?`<span class="small">Conta a dois ligada ✓</span>`:st==='invite'||st==='nocouple'?`<button class="linkbtn" id="welLogin">Terminar configuração da conta</button>`:'';
+  $('welAcc').innerHTML=st==='out'&&!guest?`<div class="entry"><button class="btn" id="welIn" style="min-height:56px;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;box-shadow:none">${GICON}Entrar com Google</button><button class="ghost" id="welGuest" style="min-height:50px">Continuar como convidado</button><p class="note">Como convidado nada fica guardado na conta: se apagares a app ou mudares de telemóvel, perdes os filmes, notas e fotos.</p><p class="legal">Ao entrar aceitas os <a href="termos.html">Termos</a> e a <a href="privacidade.html">Política de privacidade</a>.</p></div>`:st==='out'||st==='off'?`<span class="small">Convidado · nada fica guardado · <button class="linkbtn" id="welLogin" style="min-height:0;padding:0">Entrar com Google</button></span>`:st==='full'?`<span class="small">Conta a dois ligada ✓</span>`:st==='invite'||st==='nocouple'?`<button class="linkbtn" id="welLogin">Terminar configuração da conta</button>`:'';
   const wl=$('welLogin');if(wl)wl.onclick=()=>show('s-acc');
   const wi=$('welIn');if(wi)wi.onclick=async()=>{wi.disabled=true;try{await F.signIn()}catch(e){$('welErr').textContent='Não deu para entrar ('+(e.code||e.message||'erro')+').';$('welErr').hidden=false}wi.disabled=false};
   const wg=$('welGuest');if(wg)wg.onclick=()=>{store.set('fad-entry','guest');drawAcc()};
@@ -1532,21 +1538,26 @@ function drawAcc(){const F=window.FB,box=$('accBox');if(!box)return;
   else if(st==='off')h='<p class="err">Não consegui ligar ao serviço de contas. Verifica a internet e tenta outra vez.</p>';
   else if(st==='out')h=`<p>Entrem com Google para guardar tudo na conta (Nossos filmes, notas, top 5, nomes e fotos) e terem a mesma lista nos dois telemóveis.</p><button class="ghost wide" id="accIn" style="margin-top:16px;min-height:56px;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f">${GICON}Entrar com Google</button><p class="err" id="accErr" hidden></p>`;
   else{h=`<p class="small">Ligado como <b style="color:var(--cream)">${esc(F.user.email||F.user.displayName||'')}</b></p>`;
-    if(st==='nocouple')h+=(window._joinCid?`<p style="margin-top:16px">Foste convidado. Junta-te para partilharem a mesma lista de filmes.</p><button class="btn wide" id="accJoin" style="margin-top:12px;min-height:54px">Juntar-me</button>`:'')+`<p style="margin-top:18px">${window._joinCid?'Ou cria uma nova:':'Como vão usar o Filme a2? Tudo o que já têm neste telemóvel passa para a conta.'}</p><div class="typec"><button id="accNew"><i>💑</i><div><b>A dois</b><span>Casal ou dois amigos</span></div></button><button id="accNewG"><i>👨‍👩‍👧‍👦</i><div><b>Em grupo</b><span>Família ou amigos, de 3 a 8 pessoas</span></div></button></div>`;
+    if(st==='nocouple')h+=(window._joinCid?`<p style="margin-top:16px">Foste convidado. Junta-te para partilharem a mesma lista de filmes.</p><button class="btn wide" id="accJoin" style="margin-top:12px;min-height:54px">Juntar-me</button>`:'')+`<p style="margin-top:18px">${window._joinCid?'Ou cria uma nova:':'Como vão usar o Filme a2? Tudo o que já têm neste telemóvel passa para a conta.'}</p><div class="typec"><button id="accNew"><i><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8" r="3"/><circle cx="16" cy="9" r="2.6"/><path d="M3 19a5.5 5.5 0 0 1 11 0M13.5 19a4.2 4.2 0 0 1 8 0"/></svg></i><div><b>A dois</b><span>Casal ou dois amigos</span></div></button><button id="accNewG"><i><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="7.5" r="2.8"/><circle cx="5.5" cy="10" r="2.2"/><circle cx="18.5" cy="10" r="2.2"/><path d="M7 19a5 5 0 0 1 10 0M1.5 19a4 4 0 0 1 6.4-3.2M22.5 19a4 4 0 0 0-6.4-3.2"/></svg></i><div><b>Em grupo</b><span>Família ou amigos, de 3 a 8 pessoas</span></div></button></div>`;
     else if(st==='invite')h+=`<h3 style="margin-top:18px;font-size:22px">${isG?'Convida o teu grupo':'Convida '+esc(names[1]&&!/^(Pessoa 2|Convidado\/a)$/.test(names[1])?names[1]:'a outra pessoa')}</h3><p class="small">Envia este link. Quando entrar com Google, ficam com a mesma conta.</p><div class="shares" id="accShare"></div><div class="waitbox"><span class="dotp"></span><span>À espera que se junte…</span></div>`;
     else if(isG)h+=`<p style="margin-top:18px;font-size:18px">Grupo: <b>${F.members} de 8 pessoas</b> ✓</p><p class="small">Os filmes, notas e top 5 ficam guardados e iguais em todos os telemóveis do grupo.</p>`+(F.members<8?`<h3 style="margin-top:18px;font-size:20px">Convidar mais pessoas</h3><p class="small">Envia este link. Cada pessoa entra com a sua conta Google.</p><div class="shares" id="accShare"></div>`:'');
     else h+=`<p style="margin-top:18px;font-size:18px">Conta a dois: <b>${esc(names[0])} &amp; ${esc(names[1])}</b> ✓</p><p class="small">Nossos filmes, notas, top 5, nomes e fotos ficam guardados e iguais nos dois telemóveis.</p>`;
     if(st!=='nocouple'){const L=Object.entries(F.list||{});let gi=0;
       if(window._joinCid&&!(F.list||{})[window._joinCid])h+=`<div class="invbox"><p>Foste convidado para outra conta.</p><button class="btn wide" id="accJoin" style="margin-top:10px;min-height:52px">Juntar-me</button></div>`;
-      h+=`<h3 style="margin-top:22px;font-size:20px">As tuas contas</h3><div class="acclist">`+L.map(([c,t])=>`<button data-acc="${c}" aria-pressed="${c===window._cid}"><i>${t==='group'?'👨‍👩‍👧‍👦':'💑'}</i><b>${t==='group'?'Grupo'+(L.filter(x=>x[1]==='group').length>1?' '+(++gi):''):'A dois'}</b><span>${c===window._cid?'Em uso':'Mudar'}</span></button>`).join('')+`</div>`+
+      h+=`<h3 style="margin-top:22px;font-size:20px">As tuas contas</h3><div class="acclist">`+L.map(([c,t])=>`<button data-acc="${c}" aria-pressed="${c===window._cid}"><i>${t==='group'?'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="7.5" r="2.8"/><circle cx="5.5" cy="10" r="2.2"/><circle cx="18.5" cy="10" r="2.2"/><path d="M7 19a5 5 0 0 1 10 0M1.5 19a4 4 0 0 1 6.4-3.2M22.5 19a4 4 0 0 0-6.4-3.2"/></svg>':'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8" r="3"/><circle cx="16" cy="9" r="2.6"/><path d="M3 19a5.5 5.5 0 0 1 11 0M13.5 19a4.2 4.2 0 0 1 8 0"/></svg>'}</i><b>${t==='group'?'Grupo'+(L.filter(x=>x[1]==='group').length>1?' '+(++gi):''):'A dois'}</b><span>${c===window._cid?'Em uso':'Mudar'}</span></button>`).join('')+`</div>`+
         (L.some(x=>x[1]==='group')?'':`<button class="ghost wide" id="accNewG" style="margin-top:10px;min-height:50px">＋ Criar um grupo (3 a 8)</button>`)+(L.some(x=>x[1]==='duo')?'':`<button class="ghost wide" id="accNew" style="margin-top:10px;min-height:50px">＋ Criar uma conta a dois</button>`)}
-    h+=`<button class="ghost" id="accDiag" style="margin-top:18px;min-height:44px">Verificar ligação</button><pre id="diagOut" class="small" style="white-space:pre-wrap;margin:10px 0 0;font:13px/1.6 Inter,sans-serif"></pre><button class="linkbtn" id="accOut" style="margin-top:10px">Sair da conta</button>`}
+    h+=`<button class="ghost" id="accDiag" style="margin-top:18px;min-height:44px">Verificar ligação</button><pre id="diagOut" class="small" style="white-space:pre-wrap;margin:10px 0 0;font:13px/1.6 Instrument Sans,sans-serif"></pre><button class="linkbtn" id="accOut" style="margin-top:10px">Sair da conta</button><button class="linkbtn" id="accDel" style="margin-top:6px;color:#ff8a80">Apagar a minha conta</button><p class="legal"><a href="privacidade.html">Política de privacidade</a> · <a href="termos.html">Termos</a></p>`}
   box.innerHTML=h;
   const b1=$('accIn');if(b1)b1.onclick=async()=>{b1.disabled=true;try{await F.signIn()}catch(e){const er=$('accErr');if(er){er.textContent='Não deu para entrar ('+(e.code||e.message||'erro')+'). Tenta outra vez.';er.hidden=false}}b1.disabled=false};
   [['accNew','duo'],['accNewG','group']].forEach(([id,tp])=>{const b2=$(id);if(b2)b2.onclick=async()=>{b2.disabled=true;try{await F.createCouple([$('n1').value.trim(),$('n2').value.trim()],tp);GMODE=tp;store.set('fad-gmode',tp)}catch(e){alertBox('Não consegui criar a conta: '+(e.code||e.message))}b2.disabled=false}});
   const b3=$('accJoin');if(b3)b3.onclick=async()=>{b3.disabled=true;try{await F.joinCouple(window._joinCid);window._joinCid=null;try{localStorage.removeItem('fad-join')}catch(e){}}catch(e){alertBox('Não consegui juntar-te. O convite pode já ter sido usado.')}b3.disabled=false};
   box.querySelectorAll('[data-acc]').forEach(b=>b.onclick=async()=>{if(b.dataset.acc===window._cid)return;b.disabled=true;try{await F.switchTo(b.dataset.acc)}catch(e){alertBox('Não consegui mudar de conta: '+(e.code||e.message))}b.disabled=false});
   const b4=$('accOut');if(b4)b4.onclick=()=>F.signOut();
+  const bd=$('accDel');if(bd)bd.onclick=async()=>{if(!confirm('Apagar a tua conta? Sais de todas as contas e grupos e apagamos o teu perfil, nome, foto e top 5. Os filmes que partilhas com os outros ficam para eles. Isto não se pode desfazer.'))return;
+    bd.disabled=true;bd.textContent='A apagar…';try{const r=await F.deleteAccount();
+      try{Object.keys(localStorage).filter(k=>k.startsWith('fad-')&&(k.includes('c:')||k.includes('fad-top5u')||k==='fad-accnames'||k==='fad-entry')).forEach(k=>localStorage.removeItem(k))}catch(e){}
+      alertBox(r==='partial'?'Apagámos os teus dados. Para apagar também o login, entra outra vez com o Google e carrega de novo em "Apagar a minha conta".':'A tua conta foi apagada.');show('s-welcome');drawAcc()}
+    catch(e){alertBox('Não deu para apagar a conta ('+(e.code||e.message)+'). Tenta outra vez.')}bd.disabled=false;bd.textContent='Apagar a minha conta'};
   const b5=$('accDiag');if(b5)b5.onclick=async()=>{b5.disabled=true;$('diagOut').textContent='A verificar…';try{$('diagOut').textContent=(await F.diag()).join('\n')}catch(e){$('diagOut').textContent='Erro: '+(e.message||e)}b5.disabled=false};
   if($('accShare'))shareHTML('accShare',BASE+'#c'+window._cid,isG?'Junta-te ao nosso grupo no Filme a2 para escolhermos filmes juntos:':'Junta-te a mim no Filme a2 para termos a nossa lista de filmes:');
 }
@@ -1575,8 +1586,8 @@ checkRatingRequests();
 </script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {initializeFirestore,persistentLocalCache,doc,getDoc,setDoc,updateDoc,deleteDoc,collection,onSnapshot,arrayUnion} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut,deleteUser,reauthenticateWithPopup} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {initializeFirestore,persistentLocalCache,doc,getDoc,setDoc,updateDoc,deleteDoc,collection,onSnapshot,arrayUnion,arrayRemove} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const cfg={apiKey:"AIzaSyDOeuhn3XiS8_HoqCny0izDw-4HWuEa9W4",authDomain:"filme-a2.firebaseapp.com",projectId:"filme-a2",storageBucket:"filme-a2.firebasestorage.app",messagingSenderId:"510264523126",appId:"1:510264523126:web:d7029ba38b8ba8fbb0e257"};
 const FB=window.FB={ok:false,user:null,members:0,meIdx:0};
 const A=()=>window.APP;
@@ -1600,6 +1611,13 @@ try{
   FB.saveMyTop=(arr,strict)=>{const pr=setDoc(doc(db,'profiles',FB.user.uid),{top5:arr.map(x=>x||null),name:(FB.user.displayName||'')},{merge:true});return strict?pr:pr.catch(rep)};
   let otherUnsub=null,otherUid=null;
   FB.saveProfile=p=>setDoc(doc(db,'couples',window._cid,'data','profile'),p,{merge:true}).catch(rep);
+  FB.deleteAccount=async()=>{const u=auth.currentUser;if(!u)throw new Error('sem sessão');const uid=u.uid;stop();
+    const cids=new Set([...Object.keys(FB.list||{}),window._cid].filter(Boolean));
+    for(const c of cids){try{await updateDoc(doc(db,'couples',c),{members:arrayRemove(uid)})}catch(e){}}
+    try{await deleteDoc(doc(db,'profiles',uid))}catch(e){}try{await deleteDoc(doc(db,'users',uid))}catch(e){}
+    window._cid=null;FB.list={};FB.type=null;FB.members=0;
+    try{await deleteUser(u)}catch(e){if(e.code==='auth/requires-recent-login'){try{await reauthenticateWithPopup(u,new GoogleAuthProvider());await deleteUser(u)}catch(e2){await signOut(auth);return 'partial'}}else{await signOut(auth);return 'partial'}}
+    return 'ok'};
   FB.saveNow=f=>setDoc(doc(db,'couples',window._cid,'data','now'),{f:f||null,at:Date.now()}).catch(rep);
   function watch(cid,first){stop();window._cid=cid;
     unsub.push(onSnapshot(cref(),s=>{const d=s.data()||{};FB.type=d.type||'duo';FB.max=d.max||2;if(FB.list&&FB.list[cid]!==FB.type&&(d.members||[]).includes(FB.user.uid)){FB.list[cid]=FB.type;setDoc(doc(db,'users',FB.user.uid),{list:FB.list},{merge:true}).catch(()=>{})}FB.members=(d.members||[]).length;FB.meIdx=Math.max(0,(d.members||[]).indexOf(FB.user&&FB.user.uid));if(FB.type==='group'&&window.GSEAT&&window.GSEAT[FB.user.uid]!=null)FB.meIdx=window.GSEAT[FB.user.uid];
@@ -1612,7 +1630,7 @@ try{
     unsub.push(onSnapshot(doc(db,'couples',cid,'data','profile'),s=>{if(s.exists())A().profile(s.data())},e=>rep(e)));
     unsub.push(onSnapshot(doc(db,'couples',cid,'data','now'),s=>{if(s.exists()||!s.metadata.fromCache)A().nowSync(s.exists()?s.data().f:null)},e=>rep(e)));
     if(first)A().firstSync(first);A().state()}
-  FB.diag=async()=>{const out=[],t=async(n,f)=>{try{await f();out.push('✓ '+n)}catch(e){out.push('✗ '+n+' — '+(e.code||e.message))}};
+  FB.diag=async()=>{const out=[],t=async(n,f)=>{try{await f();out.push('✓ '+n)}catch(e){out.push('✗ '+n+': '+(e.code||e.message))}};
     const uid=FB.user&&FB.user.uid;if(!uid)return ['✗ Não tens sessão iniciada'];
     await t('Ler a tua conta',()=>getDoc(doc(db,'users',uid)));
     if(window._cid){await t('Ler a conta a dois',()=>getDoc(cref()));
