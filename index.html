@@ -19,6 +19,7 @@
 :root{--bg:#0b0606;--bg2:#160b0b;--prim:#5b0a0a;--red:#e03a3a;--red2:#a81d1d;--cream:#f7e6d0;--gold:#c9a46a;--soft:#b49e92;--line:rgba(201,164,106,.22);--card:rgba(255,255,255,.04)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
+.acclist{display:grid;gap:8px;margin-top:10px}.acclist button{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;font:inherit;text-align:left;min-height:56px}.acclist button[aria-pressed=true]{border-color:var(--cream);background:rgba(255,255,255,.1)}.acclist i{font-style:normal;font-size:22px}.acclist b{flex:1;font-size:17px}.acclist span{font-size:13px;opacity:.7}.invbox{margin-top:18px;padding:14px;border-radius:14px;background:rgba(255,255,255,.06)}
 #welAcc{width:100%}
 html,body{min-height:100%}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -536,7 +537,7 @@ body.game .foot{display:none}
   <div class="row"><button class="ghost" id="seenBack">Voltar</button></div>
 </section>
 
-<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 6.0</p>
+<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · Versão 6.1</p>
 </div>
 
 <!-- DETALHE DO FILME -->
@@ -717,12 +718,15 @@ let GMODE=store.get('fad-gmode')||'duo',GNAMES=store.get('fad-gnames')||[];
 const groupOn=()=>window.FB&&FB.user&&window._cid&&FB.type?FB.type==='group':GMODE==='group';
 function gFilled(){const l=GNAMES.map((n,i)=>(n||'').trim()||('Pessoa '+(i+1)));while(l.length<3)l.push('Pessoa '+(l.length+1));return l}
 function drawGroup(){const g=groupOn(),lockedType=!!(window.FB&&FB.user&&window._cid&&FB.type);
-  $('gMode').hidden=lockedType;$('gMode').querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',(g?'group':'duo')===b.dataset.m));
+  $('gMode').hidden=false;$('gMode').querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',(g?'group':'duo')===b.dataset.m));
   document.querySelector('#s-setup .duo').hidden=g;$('lockRow').hidden=g;$('gList').hidden=!g;
   document.querySelector('#s-setup .head p').textContent=g?'Joguem à vez, no mesmo telemóvel (até 8 pessoas).':'Joguem os dois, no mesmo telemóvel.';
   if(!g)return;if(!GNAMES.length){const a=store.get('fad-accnames')||[];GNAMES=a.filter(Boolean).slice(0,8);while(GNAMES.length<3)GNAMES.push('')}
   $('gList').innerHTML=GNAMES.map((n,i)=>`<div class="grow"><span class="av">${photo(i)?`<img src="${esc(photo(i))}" alt="">`:esc((n||'').trim().charAt(0).toUpperCase())||PERSON}</span><input data-gi="${i}" maxlength="16" placeholder="Pessoa ${i+1}" value="${esc(n)}">${GNAMES.length>2?`<button data-gx="${i}" aria-label="Tirar pessoa"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`:''}</div>`).join('')+(GNAMES.length<8?`<button class="gadd" id="gAdd">+ Adicionar pessoa (${GNAMES.length} de 8)</button>`:'<p class="small" style="margin-top:10px">Máximo de 8 pessoas.</p>')}
-$('gMode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;GMODE=b.dataset.m;store.set('fad-gmode',GMODE);drawGroup();setTeam()};
+$('gMode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;
+  if(window.FB&&FB.user&&window._cid){const tp=b.dataset.m;if(tp===FB.type)return;const c=Object.keys(FB.list||{}).find(k=>FB.list[k]===tp);
+    if(c){FB.switchTo(c).catch(()=>{});toast(tp==='group'?'A mudar para o grupo…':'A mudar para a conta a dois…');return}
+    show('s-acc');toast(tp==='group'?'Cria o grupo aqui em baixo.':'Cria a conta a dois aqui em baixo.');return}GMODE=b.dataset.m;store.set('fad-gmode',GMODE);drawGroup();setTeam()};
 $('gList').oninput=e=>{const i=e.target.dataset.gi;if(i==null)return;GNAMES[+i]=e.target.value;store.set('fad-gnames',GNAMES);const av=e.target.previousElementSibling;if(av&&!photo(+i))av.innerHTML=esc(e.target.value.trim().charAt(0).toUpperCase())||PERSON;setTeam(true)};
 $('gList').onclick=e=>{if(e.target.closest('#gAdd')){GNAMES.push('');store.set('fad-gnames',GNAMES);drawGroup();const ins=$('gList').querySelectorAll('input');ins[ins.length-1].focus();return}
   const x=e.target.closest('[data-gx]');if(x){GNAMES.splice(+x.dataset.gx,1);store.set('fad-gnames',GNAMES);drawGroup();setTeam()}};
@@ -1395,7 +1399,7 @@ $('cfNo').onclick=()=>{$('cfm').hidden=true;document.querySelectorAll('.swr').fo
 $('cfm').onclick=e=>{if(e.target.id==='cfm')$('cfNo').click()};
 
 /* ---------- atualizar sozinho para a versão mais recente ---------- */
-const VER='6.0';
+const VER='6.1';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v.v&&v.v!==VER&&!sessionStorage.getItem('fad-up'+v.v)){sessionStorage.setItem('fad-up'+v.v,1);location.replace(BASE+'?v='+encodeURIComponent(v.v)+location.hash)}}).catch(()=>{});
 
 /* ---------- conta Google (Firebase) ---------- */
@@ -1410,7 +1414,7 @@ window.APP={
     if(p.names||nm0||nm1){store.set('fad-names',[$('n1').value.trim(),$('n2').value.trim()])}
     ['av1','av2'].forEach((k,i)=>{if(k in p){if(p[k])store.set('fad-av'+(i+1),p[k]);else try{localStorage.removeItem('fad-av'+(i+1))}catch(e){}}});avOver=[null,null];setTeam();if(typeof drawMe==='function')try{drawMe()}catch(e){}},
   state(){setTeam();drawAcc();drawSync();if(window.FB&&FB.members>1&&!window._pushedProf){window._pushedProf=1;const me=FB.meIdx||0,pr={};const v=$('n'+(me+1)).value.trim();if(v)pr['name'+me]=v;if(photo(me))pr['av'+(me+1)]=photo(me);if(Object.keys(pr).length)FB.saveProfile(pr)}if($('s-seen').classList.contains('on')&&$('rate').hidden)renderSeen()},
-  firstSync(join){const old=new Map(store.get('fad-seen:'+[names[0],names[1]].map(s=>s.toLowerCase().trim()).sort().join(' & '))||[]);
+  firstSync(mode){const join=mode==='join';if(mode==='extra'){const pr={};const nm=(store.get('fad-accnames')||[])[FB.meIdx||0]||$('n1').value.trim();if(nm)pr.name0=nm;if(photo(0))pr.av1=photo(0);FB.saveProfile(pr);return}const old=new Map(store.get('fad-seen:'+[names[0],names[1]].map(s=>s.toLowerCase().trim()).sort().join(' & '))||[]);
     for(const [id,v] of old)FB.saveFilm(id,v);for(const [id,v] of new Map(store.get('fad-want:'+[names[0],names[1]].map(s=>s.toLowerCase().trim()).sort().join(' & '))||[]))FB.saveWant(id,v);
     const mt=getTopObj(meI());if(mt.some(Boolean))FB.saveMyTop(mt);
     if(join)return;const pr={};if($('n1').value.trim())pr.name0=$('n1').value.trim();if(photo(0))pr.av1=photo(0);FB.saveProfile(pr)}
@@ -1433,11 +1437,16 @@ function drawAcc(){const F=window.FB,box=$('accBox');if(!box)return;
     else if(st==='invite')h+=`<h3 style="margin-top:18px;font-size:22px">${isG?'Convida o teu grupo':'Convida '+esc(names[1]&&!/^(Pessoa 2|Convidado\/a)$/.test(names[1])?names[1]:'a outra pessoa')}</h3><p class="small">Envia este link. Quando entrar com Google, ficam com a mesma conta.</p><div class="shares" id="accShare"></div><div class="waitbox"><span class="dotp"></span><span>À espera que se junte…</span></div>`;
     else if(isG)h+=`<p style="margin-top:18px;font-size:18px">Grupo: <b>${F.members} de 8 pessoas</b> ✓</p><p class="small">Os filmes, notas e top 5 ficam guardados e iguais em todos os telemóveis do grupo.</p>`+(F.members<8?`<h3 style="margin-top:18px;font-size:20px">Convidar mais pessoas</h3><p class="small">Envia este link. Cada pessoa entra com a sua conta Google.</p><div class="shares" id="accShare"></div>`:'');
     else h+=`<p style="margin-top:18px;font-size:18px">Conta a dois: <b>${esc(names[0])} &amp; ${esc(names[1])}</b> ✓</p><p class="small">Nossos filmes, notas, top 5, nomes e fotos ficam guardados e iguais nos dois telemóveis.</p>`;
+    if(st!=='nocouple'){const L=Object.entries(F.list||{});let gi=0;
+      if(window._joinCid&&!(F.list||{})[window._joinCid])h+=`<div class="invbox"><p>Foste convidado para outra conta.</p><button class="btn wide" id="accJoin" style="margin-top:10px;min-height:52px">Juntar-me</button></div>`;
+      h+=`<h3 style="margin-top:22px;font-size:20px">As tuas contas</h3><div class="acclist">`+L.map(([c,t])=>`<button data-acc="${c}" aria-pressed="${c===window._cid}"><i>${t==='group'?'👨‍👩‍👧‍👦':'💑'}</i><b>${t==='group'?'Grupo'+(L.filter(x=>x[1]==='group').length>1?' '+(++gi):''):'A dois'}</b><span>${c===window._cid?'Em uso':'Mudar'}</span></button>`).join('')+`</div>`+
+        (L.some(x=>x[1]==='group')?'':`<button class="ghost wide" id="accNewG" style="margin-top:10px;min-height:50px">＋ Criar um grupo (3 a 8)</button>`)+(L.some(x=>x[1]==='duo')?'':`<button class="ghost wide" id="accNew" style="margin-top:10px;min-height:50px">＋ Criar uma conta a dois</button>`)}
     h+=`<button class="ghost" id="accDiag" style="margin-top:18px;min-height:44px">Verificar ligação</button><pre id="diagOut" class="small" style="white-space:pre-wrap;margin:10px 0 0;font:13px/1.6 Inter,sans-serif"></pre><button class="linkbtn" id="accOut" style="margin-top:10px">Sair da conta</button>`}
   box.innerHTML=h;
   const b1=$('accIn');if(b1)b1.onclick=async()=>{b1.disabled=true;try{await F.signIn()}catch(e){const er=$('accErr');if(er){er.textContent='Não deu para entrar ('+(e.code||e.message||'erro')+'). Tenta outra vez.';er.hidden=false}}b1.disabled=false};
   [['accNew','duo'],['accNewG','group']].forEach(([id,tp])=>{const b2=$(id);if(b2)b2.onclick=async()=>{b2.disabled=true;try{await F.createCouple([$('n1').value.trim(),$('n2').value.trim()],tp);GMODE=tp;store.set('fad-gmode',tp)}catch(e){alertBox('Não consegui criar a conta: '+(e.code||e.message))}b2.disabled=false}});
   const b3=$('accJoin');if(b3)b3.onclick=async()=>{b3.disabled=true;try{await F.joinCouple(window._joinCid);window._joinCid=null;try{localStorage.removeItem('fad-join')}catch(e){}}catch(e){alertBox('Não consegui juntar-te. O convite pode já ter sido usado.')}b3.disabled=false};
+  box.querySelectorAll('[data-acc]').forEach(b=>b.onclick=async()=>{if(b.dataset.acc===window._cid)return;b.disabled=true;try{await F.switchTo(b.dataset.acc)}catch(e){alertBox('Não consegui mudar de conta: '+(e.code||e.message))}b.disabled=false});
   const b4=$('accOut');if(b4)b4.onclick=()=>F.signOut();
   const b5=$('accDiag');if(b5)b5.onclick=async()=>{b5.disabled=true;$('diagOut').textContent='A verificar…';try{$('diagOut').textContent=(await F.diag()).join('\n')}catch(e){$('diagOut').textContent='Erro: '+(e.message||e)}b5.disabled=false};
   if($('accShare'))shareHTML('accShare',BASE+'#c'+window._cid,isG?'Junta-te ao nosso grupo no Filme a2 para escolhermos filmes juntos:':'Junta-te a mim no Filme a2 para termos a nossa lista de filmes:');
@@ -1493,7 +1502,7 @@ try{
   let otherUnsub=null,otherUid=null;
   FB.saveProfile=p=>setDoc(doc(db,'couples',window._cid,'data','profile'),p,{merge:true}).catch(rep);
   function watch(cid,first){stop();window._cid=cid;
-    unsub.push(onSnapshot(cref(),s=>{const d=s.data()||{};FB.type=d.type||'duo';FB.max=d.max||2;FB.members=(d.members||[]).length;FB.meIdx=Math.max(0,(d.members||[]).indexOf(FB.user&&FB.user.uid));
+    unsub.push(onSnapshot(cref(),s=>{const d=s.data()||{};FB.type=d.type||'duo';FB.max=d.max||2;if(FB.list&&FB.list[cid]!==FB.type&&(d.members||[]).includes(FB.user.uid)){FB.list[cid]=FB.type;setDoc(doc(db,'users',FB.user.uid),{list:FB.list},{merge:true}).catch(()=>{})}FB.members=(d.members||[]).length;FB.meIdx=Math.max(0,(d.members||[]).indexOf(FB.user&&FB.user.uid));
       const o=(d.members||[]).find(x=>x!==FB.user.uid);if(o&&o!==otherUid){otherUid=o;if(otherUnsub)otherUnsub();otherUnsub=onSnapshot(doc(db,'profiles',o),p=>{A().otherTop(p.exists()&&p.data().top5||[])},e=>rep(e));unsub.push(()=>{otherUnsub&&otherUnsub();otherUnsub=null;otherUid=null})}A().state()},()=>{}));
     unsub.push(onSnapshot(doc(db,'couples',cid,'live','current'),s=>{if(s.exists()&&window.APP_live)window.APP_live(s.data())},()=>{}));
     unsub.push(onSnapshot(collection(db,'couples',cid,'history'),s=>{const l=[];s.forEach(d=>l.push(d.data()));l.sort((a,b)=>a.at-b.at);A().hist(l)},()=>{}));
@@ -1501,7 +1510,7 @@ try{
     unsub.push(onSnapshot(collection(db,'couples',cid,'films'),s=>{const m=new Map();s.forEach(d=>{const v=d.data();delete v.up;m.set(d.id,v)});A().films(m)},()=>{}));
     unsub.push(onSnapshot(doc(db,'profiles',FB.user.uid),s=>{if(s.exists()&&s.data().top5)A().myTop(s.data().top5)},()=>{}));
     unsub.push(onSnapshot(doc(db,'couples',cid,'data','profile'),s=>{if(s.exists())A().profile(s.data())},e=>rep(e)));
-    if(first)A().firstSync(first==='join');A().state()}
+    if(first)A().firstSync(first);A().state()}
   FB.diag=async()=>{const out=[],t=async(n,f)=>{try{await f();out.push('✓ '+n)}catch(e){out.push('✗ '+n+' — '+(e.code||e.message))}};
     const uid=FB.user&&FB.user.uid;if(!uid)return ['✗ Não tens sessão iniciada'];
     await t('Ler a tua conta',()=>getDoc(doc(db,'users',uid)));
@@ -1511,12 +1520,14 @@ try{
     else out.push('✗ Ainda não há conta a dois neste telemóvel');
     await t('Guardar o teu top 5',()=>setDoc(doc(db,'profiles',uid),{ping:Date.now()},{merge:true}));
     out.push('Pessoas na conta: '+FB.members+' · tu és a pessoa '+(FB.meIdx+1));return out};
-  FB.createCouple=async(nm,tp='duo')=>{const cid=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'[b%56]).join('');
-    await setDoc(doc(db,'couples',cid),{members:[FB.user.uid],created:Date.now(),type:tp,max:tp==='group'?8:2});FB.type=tp;FB.max=tp==='group'?8:2;await setDoc(doc(db,'users',FB.user.uid),{cid});FB.members=1;watch(cid,true)};
-  FB.joinCouple=async cid=>{await updateDoc(doc(db,'couples',cid),{members:arrayUnion(FB.user.uid)});await setDoc(doc(db,'users',FB.user.uid),{cid});watch(cid,'join')};
+  FB.list=FB.list||{};
+  FB.switchTo=async cid=>{if(!cid||cid===window._cid)return;await setDoc(doc(db,'users',FB.user.uid),{cid},{merge:true});watch(cid,false)};
+  FB.createCouple=async(nm,tp='duo')=>{const extra=Object.keys(FB.list).length>0;const cid=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'[b%56]).join('');
+    await setDoc(doc(db,'couples',cid),{members:[FB.user.uid],created:Date.now(),type:tp,max:tp==='group'?8:2});FB.type=tp;FB.max=tp==='group'?8:2;FB.list[cid]=tp;await setDoc(doc(db,'users',FB.user.uid),{cid,list:FB.list},{merge:true});FB.members=1;watch(cid,extra?'extra':true)};
+  FB.joinCouple=async cid=>{await updateDoc(doc(db,'couples',cid),{members:arrayUnion(FB.user.uid)});FB.list[cid]=FB.list[cid]||'duo';await setDoc(doc(db,'users',FB.user.uid),{cid,list:FB.list},{merge:true});watch(cid,'join')};
   getRedirectResult(auth).catch(()=>{});
   onAuthStateChanged(auth,async u=>{FB.user=u;if(!u){stop();window._cid=null;A().state();return}
-    try{const s=await getDoc(doc(db,'users',u.uid));const cid=s.exists()&&s.data().cid;if(cid)watch(cid,false);else A().state()}catch(e){A().state()}});
+    try{const s=await getDoc(doc(db,'users',u.uid));const d=s.exists()?s.data():{};const cid=d.cid;FB.list=Object.assign({},d.list||{});if(cid&&!FB.list[cid])FB.list[cid]='duo';if(cid)watch(cid,false);else A().state()}catch(e){A().state()}});
 }catch(e){FB.ok=false;window.APP&&A().state()}
 </script>
 </body>
