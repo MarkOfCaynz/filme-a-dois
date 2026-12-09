@@ -19,8 +19,14 @@
 :root{--bg:#0b0606;--bg2:#160b0b;--prim:#5b0a0a;--red:#e03a3a;--red2:#a81d1d;--cream:#f7e6d0;--gold:#c9a46a;--soft:#b49e92;--line:rgba(201,164,106,.22);--card:rgba(255,255,255,.04)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-#s-welcome.cm .welcome{justify-content:flex-start;gap:12px;padding-top:calc(env(safe-area-inset-top) + 8px);position:relative;z-index:1}
-#s-welcome.cm .welcome>img{width:84px;height:auto}#s-welcome.cm .welcome>p:not(.err){display:none}
+#s-welcome.cm .welcome{justify-content:flex-start;padding:0;position:relative;z-index:1;min-height:calc(var(--vh,1vh)*100)}
+#s-welcome.cm #nowBox{flex:1;display:flex;flex-direction:column;align-items:center;padding-top:calc(env(safe-area-inset-top) + 15vh)}
+.cmback{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:12px;z-index:3;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:rgba(255,255,255,.06);color:rgba(243,231,216,.7);display:grid;place-items:center}.cmback svg{width:22px;height:22px}
+.cmrate{margin-top:22px;min-height:44px;background:none;color:rgba(243,231,216,.55);font-size:14px;font-weight:500;letter-spacing:.2px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(243,231,216,.25)}
+.nowmini{width:100%}.nowmini>button{width:100%;display:flex;align-items:center;gap:12px;padding:8px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:inherit;text-align:left;min-height:64px}
+.nowmini .th{width:84px;aspect-ratio:16/9;border-radius:6px;background:#000 center/cover;flex:none;box-shadow:0 0 18px rgba(255,232,200,.15)}.nowmini .tx{display:flex;flex-direction:column}.nowmini small{font-size:12px;opacity:.65;font-weight:500}.nowmini b{font:italic 700 18px/1.2 'Playfair Display',serif}
+.nowmini .acts{display:flex;justify-content:center;gap:4px;margin-top:4px}.nowmini .linkbtn{font-size:13px;padding:0 10px}
+#s-welcome.cm .welcome>*:not(#nowBox){display:none!important}body.cmon .foot,body.cmon #top{display:none!important}
 body.cmon{background:#030101}body.cmon .foot{position:relative;z-index:1;opacity:.6}
 .cmbg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(85% 38% at 50% 30%,#1a0807 0%,#070202 62%,#020101 100%)}
 .cmbg .cl,.cmbg .cr{position:absolute;top:0;height:78%;width:min(9vw,56px);background:repeating-linear-gradient(90deg,#240505 0 5px,#160303 5px 11px,#1d0404 11px 16px);-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent);opacity:.85}
@@ -576,7 +582,7 @@ body.game .foot{display:none}
   <div class="row"><button class="ghost" id="seenBack">Voltar</button></div>
 </section>
 
-<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · <a href="privacidade.html" style="color:inherit">Privacidade</a> · <a href="termos.html" style="color:inherit">Termos</a> · Versão 6.6</p>
+<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · <a href="privacidade.html" style="color:inherit">Privacidade</a> · <a href="termos.html" style="color:inherit">Termos</a> · Versão 6.7</p>
 </div>
 
 <!-- DETALHE DO FILME -->
@@ -1182,16 +1188,19 @@ async function startNow(f){const o={id:f.id,t:f.t,y:f.y,p:f.p,b:f.b||null,g:f.g|
 const SEATS=(()=>{let h='';const row=(y,hgt,n,fill,off)=>{const gap=1000/n,w=gap*.84;for(let k=-1;k<=n;k++){const x=k*gap+off;h+=`<path d="M${x} ${y+hgt}V${y+hgt*.18}q0-${hgt*.18} ${hgt*.18}-${hgt*.18}h${w-hgt*.36}q${hgt*.18} 0 ${hgt*.18} ${hgt*.18}V${y+hgt}z" fill="${fill}"/><path d="M${x+hgt*.12} ${y+2}h${w-hgt*.24}" stroke="rgba(255,214,170,.07)" stroke-width="3"/>`}};
   row(0,120,15,'#140707',0);row(110,170,10,'#0d0404',50);row(260,240,6,'#080202',-30);return `<svg class="seats" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${h}</svg>`})();
 function sinceTxt(t){const d=Math.floor((Date.now()-(t||Date.now()))/864e5);return d<=0?'Começaram hoje':d===1?'Começaram ontem':`Começaram há ${d} dias`}
-function drawNow(){const box=$('nowBox');if(!box)return;const f=getNow();$('s-welcome').classList.toggle('cm',!!f);document.body.classList.toggle('cmon',!!f&&$('s-welcome').classList.contains('on'));
+let cmView=true;
+function drawNow(){const box=$('nowBox');if(!box)return;const f=getNow(),cm=!!f&&cmView;$('s-welcome').classList.toggle('cm',cm);document.body.classList.toggle('cmon',cm&&$('s-welcome').classList.contains('on'));
   if(!f){box.innerHTML=`<button class="nowadd" id="nowAdd" style="display:flex;align-items:center;justify-content:center;gap:8px"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h14l-1.6 11.2a1 1 0 0 1-1 .8H7.6a1 1 0 0 1-1-.8z"/><path d="M9.5 9l.6 12M14.5 9l-.6 12"/><path d="M6 9a2.4 2.4 0 0 1 2.6-3.6A3 3 0 0 1 14 4.6a2.6 2.6 0 0 1 4.3 2.2A2.2 2.2 0 0 1 18 9"/></svg>Já estamos a ver um filme</button>`;$('nowAdd').onclick=()=>openAdd('now');return}
   const img=f.b?IMG+'w780'+f.b:f.p?IMG+'w500'+f.p:'';
-  box.innerHTML=`<div class="cmbg" aria-hidden="true"><div class="cl"></div><div class="cr"></div><div class="beam"></div>${SEATS}</div><div class="cmscr" role="img" aria-label="${esc(f.t)} no ecrã" style="${img?`background-image:url('${esc(img)}')`:''}"></div>
-  <div class="nowi"><div class="k">Em exibição cá em casa · ${esc(sinceTxt(f.at))}</div><div class="t">${esc(f.t)}</div>
-  <div class="acts"><button class="btn" id="nowDone" style="min-height:46px">Acabámos de ver · avaliar</button></div>
-  <div class="acts"><button class="linkbtn" id="nowInfo">Detalhes</button><button class="linkbtn" id="nowSwap">Trocar filme</button><button class="linkbtn" id="nowOff">Tirar do ecrã</button></div></div>`;
-  $('nowDone').onclick=()=>{const g=getNow();if(!g)return;addSeen(g);setNow(null);openRate(g.id)};
-  $('nowInfo').onclick=()=>openSyn(f);$('nowSwap').onclick=()=>openAdd('now');
-  $('nowOff').onclick=()=>{if(confirm('Tirar "'+f.t+'" do ecrã? Não vai para "Nossos filmes".'))setNow(null)}}
+  if(!cm){box.innerHTML=`<div class="nowmini"><button id="nowGo"><span class="th" style="${img?`background-image:url('${esc(img)}')`:''}"></span><span class="tx"><small>Em exibição cá em casa</small><b>${esc(f.t)}</b></span></button><div class="acts"><button class="linkbtn" id="nowSwap">Trocar filme</button><button class="linkbtn" id="nowOff">Tirar do ecrã</button></div></div>`;
+    $('nowGo').onclick=()=>{cmView=true;drawNow()};$('nowSwap').onclick=()=>openAdd('now');
+    $('nowOff').onclick=()=>{if(confirm('Tirar "'+f.t+'" do ecrã? Não vai para "Nossos filmes".'))setNow(null)};return}
+  box.innerHTML=`<div class="cmbg" aria-hidden="true"><div class="cl"></div><div class="cr"></div><div class="beam"></div>${SEATS}</div>
+  <button class="cmback" id="nowBack" aria-label="Voltar ao início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="cmscr" role="img" aria-label="${esc(f.t)} no ecrã" style="${img?`background-image:url('${esc(img)}')`:''}"></div>
+  <button class="cmrate" id="nowDone">Avaliar este filme</button>`;
+  $('nowBack').onclick=()=>{cmView=false;drawNow();window.scrollTo(0,0)};
+  $('nowDone').onclick=()=>{const g=getNow();if(!g)return;addSeen(g);setNow(null);cmView=true;openRate(g.id)}}
 function showPick(f,auto){picked=f;histPick(f);$('pickK').textContent=auto?'Os dois deram Super ♥':'Esta noite veem';$('pick').textContent=f.t;
   $('pickInfo').textContent=[f.y,f.g.slice(0,2).map(g=>GEN[g]).join(', ')].filter(Boolean).join(' · ');
   $('pickImg').src=f.p?IMG+'w185'+f.p:'';$('pickImg').hidden=!f.p;$('pickA').href=tmdbUrl(f);$('ticket').hidden=false;$('watched').hidden=false;$('watched').textContent='Já vimos'}
@@ -1230,7 +1239,7 @@ function results(){$('mpop').hidden=true;
 }
 $('lists').onclick=e=>{if(e.target.closest('a'))return;const l=e.target.closest('li[data-id]');if(!l)return;const f=decks[0].find(x=>String(x.id)===l.dataset.id);if(f)openSyn(f)};
 $('whereBtn').onclick=()=>{if(picked)openSyn(picked)};
-$('nowBtn').onclick=()=>{if(!picked)return;startNow(picked);mine();show('s-welcome');toast('Bom filme! Fica no ecrã até acabarem.')};
+$('nowBtn').onclick=()=>{if(!picked)return;cmView=true;startNow(picked);mine();show('s-welcome');toast('Bom filme! Fica no ecrã até acabarem.')};
 function rollPick(){if(matches.length)showPick(matches[Math.floor(Math.random()*matches.length)],false)}$('roll').onclick=rollPick;
 $('watched').onclick=()=>{if(!picked)return;addSeen(picked);$('watched').textContent='Visto ✓';openRate(picked.id)};
 $('again').onclick=()=>{mine();show('s-setup')};
@@ -1458,7 +1467,7 @@ $('adQ').oninput=()=>{clearTimeout(adT);const q=$('adQ').value.trim();if(q.lengt
     $('adList').innerHTML=adRes.length?adRes.map((f,i)=>`<button data-i="${i}">${f.p?`<img src="${IMG}w92${esc(f.p)}" alt="">`:'<span class="ph"></span>'}<b>${esc(f.t)}<span class="small" style="display:block;font-weight:400">${esc(f.y)}</span></b><em>${addMode==='now'?'Pôr no ecrã':have.has(String(f.id))?'Já está':'Adicionar'}</em></button>`).join(''):'<p class="small">Não encontrei nenhum filme com esse nome.</p>'}
   catch(e){$('adList').innerHTML='<p class="small">Sem ligação. Tenta outra vez.</p>'}},350)};
 $('adList').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const f=adRes[+b.dataset.i];if(!f)return;
-  if(addMode==='now'){$('addS').hidden=true;startNow(f);show('s-welcome');return}
+  if(addMode==='now'){$('addS').hidden=true;cmView=true;startNow(f);show('s-welcome');return}
   addSeen(f);$('addS').hidden=true;renderSeen();openRate(f.id)};
 
 /* notas pedidas à distância: ver se já chegaram */
@@ -1487,7 +1496,7 @@ $('cfNo').onclick=()=>{$('cfm').hidden=true;document.querySelectorAll('.swr').fo
 $('cfm').onclick=e=>{if(e.target.id==='cfm')$('cfNo').click()};
 
 /* ---------- atualizar sozinho para a versão mais recente ---------- */
-const VER='6.6';
+const VER='6.7';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v.v&&v.v!==VER&&!sessionStorage.getItem('fad-up'+v.v)){sessionStorage.setItem('fad-up'+v.v,1);location.replace(BASE+'?v='+encodeURIComponent(v.v)+location.hash)}}).catch(()=>{});
 
 /* ---------- conta Google (Firebase) ---------- */
