@@ -608,7 +608,7 @@ body.game .foot{display:none}
   <div class="row"><button class="ghost" id="seenBack">Voltar</button></div>
 </section>
 
-<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · <a href="privacidade.html" style="color:inherit">Privacidade</a> · <a href="termos.html" style="color:inherit">Termos</a> · Versão 7.1</p>
+<p class="foot" id="foot">Dados e cartazes: TMDB. Onde ver: JustWatch. Este produto usa a API da TMDB mas não é aprovado nem certificado pela TMDB. · <a href="privacidade.html" style="color:inherit">Privacidade</a> · <a href="termos.html" style="color:inherit">Termos</a> · Versão 7.2</p>
 </div>
 
 <!-- DETALHE DO FILME -->
@@ -888,8 +888,9 @@ function drawLock(){
   const w=$('welC');w.hidden=!L;if(L)w.innerHTML=[0,1].map(i=>`<span class="mini-av">${avHTML(i)}</span>`).join('')+`<span>${esc($('n1').value.trim()||'Pessoa 1')} & ${esc($('n2').value.trim()||'Pessoa 2')}</span>`;
 }
 function mine(){if(mode==='local')return;mode='local';avOver=[null,null];const s=store.get('fad-names')||['',''];$('n1').value=s[0]||'';$('n2').value=s[1]||'';setTeam()}
+const avKey=n=>'fad-av'+(n!=='me'&&window.FB&&FB.user&&window._cid?window._cid+':':'')+n;
 let avOver=[null,null];
-const photo=i=>avOver[i]!=null?avOver[i]:store.get('fad-av'+(i+1));
+const photo=i=>avOver[i]!=null?avOver[i]:store.get(avKey(i+1));
 function avHTML(i){const ph=photo(i),el=[$('n1'),$('n2')][i],n=(mode==='local'&&groupOn())||!el?(names[i]||'').replace(/^Pessoa \d+$/,''):el.value.trim();return ph?`<img src="${esc(ph)}" alt="">`:n?esc(n.charAt(0).toUpperCase()):PERSON}
 const whoHTML=i=>`<span class="mini-av">${avHTML(i)}</span>${esc(names[i])}`;
 function updSeenBtn(){$('openSeen').textContent='Nossos filmes ('+seenMap().size+')'}
@@ -1349,7 +1350,7 @@ $('photoIn').onchange=()=>{const file=$('photoIn').files[0];if(!file)return;cons
     $('edS').querySelectorAll('button').forEach(b=>b.onclick=()=>{edS=b.dataset.s;drawEditor()});
     $('edF').innerHTML=FILTERS.map(([k,n])=>`<button data-f="${k}" aria-pressed="false"><canvas width="136" height="136"></canvas>${n}</button>`).join('');
     $('edF').querySelectorAll('button').forEach(b=>{paint(c,b.querySelector('canvas'),b.dataset.f);b.onclick=()=>{edF=b.dataset.f;drawEditor()}});
-    $('edDel').hidden=!store.get('fad-av'+edSlot);$('ed').hidden=false;drawEditor()};
+    $('edDel').hidden=!store.get(avKey(edSlot));$('ed').hidden=false;drawEditor()};
   img.onerror=()=>{URL.revokeObjectURL(u);$('startErr').textContent='Não consegui abrir essa foto. Experimenta outra.';$('startErr').hidden=false};
   img.src=u};
 /* recortar e reposicionar */
@@ -1369,8 +1370,8 @@ const quick=()=>{recrop();compose($('edC'),edF,edS)};
   $('edZ').oninput=()=>{edZ=+$('edZ').value;quick()};$('edZ').onchange=refreshThumbs;}
 $('edCancel').onclick=()=>{$('ed').hidden=true};
 $('edOk').onclick=()=>{const o=document.createElement('canvas');o.width=o.height=240;o.getContext('2d').drawImage($('edC'),0,0,240,240);
-  const du=o.toDataURL('image/jpeg',.78);store.set('fad-av'+edSlot,du);if(synced()&&(edSlot===FB.meIdx+1||acctG()&&edSlot!=='me'&&!seatOwner(edSlot-1)))FB.saveProfile({['av'+edSlot]:du});$('ed').hidden=true;if(edSlot==='me')avOver[1]=store.get('fad-avme');setTeam();drawMe()};
-$('edDel').onclick=()=>{try{localStorage.removeItem('fad-av'+edSlot)}catch(e){}if(synced()&&(edSlot===FB.meIdx+1||acctG()&&edSlot!=='me'&&!seatOwner(edSlot-1)))FB.saveProfile({['av'+edSlot]:''});$('ed').hidden=true;if(edSlot==='me')avOver[1]='';setTeam();drawMe()};
+  const du=o.toDataURL('image/jpeg',.78);store.set(avKey(edSlot),du);if(synced()&&(edSlot===FB.meIdx+1||acctG()&&edSlot!=='me'&&!seatOwner(edSlot-1)))FB.saveProfile({['av'+edSlot]:du});$('ed').hidden=true;if(edSlot==='me')avOver[1]=store.get('fad-avme');setTeam();drawMe()};
+$('edDel').onclick=()=>{try{localStorage.removeItem(avKey(edSlot))}catch(e){}if(synced()&&(edSlot===FB.meIdx+1||acctG()&&edSlot!=='me'&&!seatOwner(edSlot-1)))FB.saveProfile({['av'+edSlot]:''});$('ed').hidden=true;if(edSlot==='me')avOver[1]='';setTeam();drawMe()};
 
 /* ---------- boas-vindas e ajuda ---------- */
 $('pend').onclick=()=>{$('pend').hidden=true;openWait()};
@@ -1525,7 +1526,7 @@ $('cfNo').onclick=()=>{$('cfm').hidden=true;document.querySelectorAll('.swr').fo
 $('cfm').onclick=e=>{if(e.target.id==='cfm')$('cfNo').click()};
 
 /* ---------- atualizar sozinho para a versão mais recente ---------- */
-const VER='7.1';
+const VER='7.2';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v.v&&v.v!==VER&&!sessionStorage.getItem('fad-up'+v.v)){sessionStorage.setItem('fad-up'+v.v,1);location.replace(BASE+'?v='+encodeURIComponent(v.v)+location.hash)}}).catch(()=>{});
 
 /* ---------- conta Google (Firebase) ---------- */
@@ -1539,7 +1540,7 @@ window.APP={
   profile(p){if(mode!=='local')return;{const an=[];for(let k=0;k<8;k++)an.push(p['name'+k]||(k<2?(p.names||[])[k]:'')||'');store.set('fad-accnames',an)}if(window.FB&&FB.user&&FB.type==='group'){groupProfile(p);return}const nm0=p.name0!=null?p.name0:(p.names||[])[0],nm1=p.name1!=null?p.name1:(p.names||[])[1];[nm0,nm1].forEach((v,i)=>{const el=$('n'+(i+1));if(v&&document.activeElement!==el)el.value=v});
     if(window.FB&&FB.user&&!([nm0,nm1][FB.meIdx])&&!window._nmSet){window._nmSet=1;const g=(FB.user.displayName||'').split(' ')[0];if(g){$('n'+(FB.meIdx+1)).value=g;FB.saveProfile({['name'+FB.meIdx]:g})}}
     if(p.names||nm0||nm1){store.set('fad-names',[$('n1').value.trim(),$('n2').value.trim()])}
-    ['av1','av2'].forEach((k,i)=>{if(k in p){if(p[k])store.set('fad-av'+(i+1),p[k]);else try{localStorage.removeItem('fad-av'+(i+1))}catch(e){}}});avOver=[null,null];setTeam();if(typeof drawMe==='function')try{drawMe()}catch(e){}},
+    ['av1','av2'].forEach((k,i)=>{if(k in p){if(p[k])store.set(avKey(i+1),p[k]);else try{localStorage.removeItem(avKey(i+1))}catch(e){}}});avOver=[null,null];setTeam();if(typeof drawMe==='function')try{drawMe()}catch(e){}},
   state(){setTeam();drawAcc();drawSync();if(window.FB&&FB.members>1&&FB.type!=='group'&&!window._pushedProf){window._pushedProf=1;const me=FB.meIdx||0,pr={};const v=$('n'+(me+1)).value.trim();if(v)pr['name'+me]=v;if(photo(me))pr['av'+(me+1)]=photo(me);if(Object.keys(pr).length)FB.saveProfile(pr)}if($('s-seen').classList.contains('on')&&$('rate').hidden)renderSeen()},
   firstSync(mode){const join=mode==='join';if(mode==='extra'){const pr={};const nm=(store.get('fad-accnames')||[])[FB.meIdx||0]||$('n1').value.trim();if(nm)pr.name0=nm;if(photo(0))pr.av1=photo(0);FB.saveProfile(pr);return}const old=new Map(store.get('fad-seen:'+[names[0],names[1]].map(s=>s.toLowerCase().trim()).sort().join(' & '))||[]);
     for(const [id,v] of old)FB.saveFilm(id,v);for(const [id,v] of new Map(store.get('fad-want:'+[names[0],names[1]].map(s=>s.toLowerCase().trim()).sort().join(' & '))||[]))FB.saveWant(id,v);
@@ -1551,7 +1552,7 @@ const seatOwner=i=>Object.keys(window.GSEAT||{}).find(u=>window.GSEAT[u]===i);
 function groupProfile(p){const seat=p.seat||{};window.GSEAT=seat;const my=seat[FB.user.uid];if(my!=null)FB.meIdx=my;
   const an=store.get('fad-accnames')||[];let last=-1;an.forEach((n,i)=>{if(n)last=i});Object.values(seat).forEach(i=>{if(i>last)last=i});
   if(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.gi!=null){}else{GNAMES=an.slice(0,last+1);store.set('fad-gnames',GNAMES)}
-  for(let k=1;k<=8;k++){const key='av'+k;if(key in p){if(p[key])store.set('fad-av'+k,p[key]);else try{localStorage.removeItem('fad-av'+k)}catch(e){}}}
+  for(let k=1;k<=8;k++){const key='av'+k;if(key in p){if(p[key])store.set(avKey(k),p[key]);else try{localStorage.removeItem(avKey(k))}catch(e){}}}
   avOver=[null,null];setTeam();if(my==null)askWho()}
 function claimSeat(i,name){const uid=FB.user.uid;window.GSEAT=Object.assign({},window.GSEAT,{[uid]:i});FB.meIdx=i;
   const an=store.get('fad-accnames')||[];an[i]=name;store.set('fad-accnames',an);GNAMES[i]=name;while(GNAMES.length<=i)GNAMES.push('');GNAMES[i]=name;store.set('fad-gnames',GNAMES);
@@ -1574,7 +1575,7 @@ function gRemove(x){if(!acctG()){GNAMES.splice(x,1);store.set('fad-gnames',GNAME
   const n=GNAMES.length,order=[...Array(n).keys()].filter(k=>k!==x),pr={},seat={};
   for(let j=0;j<8;j++){const o=order[j];pr['name'+j]=o!=null?(GNAMES[o]||''):'';pr['av'+(j+1)]=o!=null?(photo(o)||''):''}
   for(const [u,i] of Object.entries(window.GSEAT||{}))seat[u]=order.indexOf(i);pr.seat=seat;window.GSEAT=seat;
-  GNAMES=order.map(o=>GNAMES[o]);store.set('fad-gnames',GNAMES);for(let j=0;j<8;j++){if(pr['av'+(j+1)])store.set('fad-av'+(j+1),pr['av'+(j+1)]);else try{localStorage.removeItem('fad-av'+(j+1))}catch(e){}}
+  GNAMES=order.map(o=>GNAMES[o]);store.set('fad-gnames',GNAMES);for(let j=0;j<8;j++){if(pr['av'+(j+1)])store.set(avKey(j+1),pr['av'+(j+1)]);else try{localStorage.removeItem(avKey(j+1))}catch(e){}}
   FB.meIdx=seat[FB.user.uid]!=null?seat[FB.user.uid]:FB.meIdx;FB.saveProfile(pr);drawGroup();setTeam()}
 const GICON='<svg viewBox="0 0 24 24" width="20" height="20"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 01-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0012 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 010-4.6V6.6h-4a12 12 0 000 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 001.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9z"/></svg>';
 function drawAcc(){const F=window.FB,box=$('accBox');if(!box)return;
